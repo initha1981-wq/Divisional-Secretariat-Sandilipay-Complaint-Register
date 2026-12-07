@@ -1,0 +1,2916 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>பிரதேச செயலகம் சண்டிலிப்பாய் | பொதுமக்கள் முறைப்பாட்டுப் பதிவேடு மற்றும் கண்காணிப்புத் தொகுதி</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js for Interactive Analytics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- SheetJS (XLSX) for reading/writing Excel files -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Google Fonts: Inter, Noto Sans Tamil, Noto Sans Sinhala -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Tamil', 'Noto Sans Sinhala', 'sans-serif'],
+          },
+          colors: {
+            royal: {
+              50: '#f5f3ff',
+              100: '#ede9fe',
+              200: '#ddd6fe',
+              300: '#c4b5fd',
+              400: '#a78bfa',
+              500: '#8b5cf6',
+              600: '#7c3aed',
+              700: '#6d28d9',
+              800: '#5b21b6',
+              900: '#3b0764',
+            },
+            civic: {
+              indigo: '#1e1b4b',
+              blue: '#312e81',
+              violet: '#5b21b6',
+              accent: '#4f46e5',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans Tamil', 'Noto Sans Sinhala', sans-serif;
+      background-color: #f4f5fb;
+      color: #1e1b4b;
+    }
+
+    /* Purplish-Blue Civic Gradient */
+    .civic-header-gradient {
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 45%, #6d28d9 100%);
+    }
+    .civic-card-glow {
+      box-shadow: 0 10px 25px -5px rgba(79, 70, 229, 0.08), 0 4px 10px -2px rgba(109, 40, 217, 0.05);
+    }
+
+    /* Animated Mascot Floating & Peeking */
+    @keyframes mascotSwing {
+      0%, 100% { transform: rotate(-4deg) translateY(0px); }
+      50% { transform: rotate(4deg) translateY(-6px); }
+    }
+    @keyframes mascotWave {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-18deg); }
+      75% { transform: rotate(14deg); }
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      70% { transform: scale(1.18); opacity: 0; }
+      100% { transform: scale(0.95); opacity: 0; }
+    }
+
+    .mascot-float {
+      animation: mascotSwing 3.4s ease-in-out infinite;
+      transform-origin: top center;
+    }
+    .mascot-hand {
+      animation: mascotWave 2.2s ease-in-out infinite;
+      transform-origin: 75% 75%;
+    }
+    .mascot-ring {
+      animation: pulseRing 2.5s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #ede9fe;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #7c3aed;
+      border-radius: 9999px;
+    }
+
+    /* Dedicated A4 Print Styling (Supports both Main Print & Branch Report A4 Print) */
+    @media print {
+      @page {
+        size: A4;
+        margin: 12mm;
+      }
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      body.printing-branch-report #appShell {
+        display: none !important;
+      }
+      body.printing-branch-report #branchReportModal {
+        position: static !important;
+        inset: auto !important;
+        background: #ffffff !important;
+        display: block !important;
+        overflow: visible !important;
+        padding: 0 !important;
+      }
+      body.printing-branch-report #branchReportModalContent {
+        box-shadow: none !important;
+        border: none !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        max-height: none !important;
+        overflow: visible !important;
+        padding: 0 !important;
+      }
+      .print-full {
+        width: 100% !important;
+        max-width: 100% !important;
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification Banner -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 no-print"></div>
+
+  <div id="appShell" class="min-h-screen flex flex-col">
+    <!-- Top Civic Header -->
+    <header class="civic-header-gradient text-white shadow-xl border-b border-indigo-400/30">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <div class="flex flex-col lg:flex-row items-center justify-between gap-4">
+          
+          <!-- Left: Divisional Secretariat Emblem + Upload Option + Trilingual Title -->
+          <div class="flex items-center gap-4 w-full lg:w-auto">
+            <div class="relative group shrink-0">
+              <label for="emblemUpload" class="cursor-pointer block relative" title="Divisional Secretariat Emblem / இலச்சினை மாற்ற அழுத்தவும்">
+                <div id="emblemPreviewBox" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white backdrop-blur-md border-2 border-amber-300/80 flex flex-col items-center justify-center overflow-hidden shadow-lg transition group-hover:border-amber-300">
+                  <!-- Default Fallback SVG (Hidden when logo loads) -->
+                  <svg id="defaultEmblemSvg" class="hidden w-11 h-11 text-amber-300" viewBox="0 0 64 64" fill="none">
+                    <circle cx="32" cy="32" r="28" stroke="currentColor" stroke-width="2.5" stroke-dasharray="4 2"/>
+                    <path d="M32 10L37 22H49L39 30L43 42L32 35L21 42L25 30L15 22H27L32 10Z" fill="currentColor" fill-opacity="0.85"/>
+                    <rect x="20" y="46" width="24" height="5" rx="2.5" fill="#c4b5fd"/>
+                  </svg>
+                  <!-- Official Divisional Secretariat Valikamam South West Logo -->
+                  <img id="customEmblemImg" src="ds logo.jpg" alt="Divisional Secretariat Valikamam South West Emblem" onerror="this.classList.add('hidden'); document.getElementById('defaultEmblemSvg').classList.remove('hidden');" class="w-full h-full object-contain bg-white p-0.5 rounded-xl" />
+                  <span id="emblemHint" class="hidden text-[9px] text-purple-100 font-semibold tracking-tight mt-0.5">+ இலச்சினை</span>
+                </div>
+                <span class="absolute -bottom-1 -right-1 bg-amber-400 text-indigo-950 w-6 h-6 rounded-full flex items-center justify-center text-xs shadow border border-white no-print">
+                  <i class="fa-solid fa-camera"></i>
+                </span>
+              </label>
+              <input type="file" id="emblemUpload" accept="image/*" class="hidden" />
+            </div>
+
+            <div class="flex-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-400/20 text-amber-200 border border-amber-300/40" data-i18n="govHeader">
+                  இலங்கை சனநாயக சோசலிசக் குடியரசு | Sri Lanka
+                </span>
+                <!-- Live Sync Status Pill -->
+                <button onclick="openCloudSyncModal()" id="cloudSyncPill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/25 text-emerald-200 border border-emerald-300/40 hover:bg-emerald-500/40 transition flex items-center gap-1.5 no-print" title="Cloud Sync & Multi-PC Sharing Settings">
+                  <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                  <span id="syncStatusText" data-i18n="syncConnecting">நேரடி ஒத்திசைவு (Live Sync)...</span>
+                </button>
+              </div>
+              <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-white mt-1 leading-snug" data-i18n="mainTitle">
+                பிரதேச செயலகம் - வலிகாமம் தென்மேற்கு (சண்டிலிப்பாய்)
+              </h1>
+              <p class="text-xs sm:text-sm text-purple-200 font-medium" data-i18n="subTitle">
+                பொதுமக்கள் முறைப்பாட்டுப் பதிவேடு மற்றும் கண்காணிப்புத் தொகுதி | Divisional Secretariat - Sandilipay
+              </p>
+            </div>
+          </div>
+
+          <!-- Right: Trilingual Switcher & Quick Action Buttons -->
+          <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2 w-full lg:w-auto no-print">
+            <!-- Language Switcher Pills -->
+            <div class="inline-flex rounded-xl bg-indigo-950/60 p-1 border border-purple-400/30 shadow-inner">
+              <button onclick="setLanguage('ta')" id="lang-ta" class="lang-btn px-3 py-1.5 rounded-lg text-xs font-bold transition bg-white text-indigo-900 shadow">
+                தமிழ்
+              </button>
+              <button onclick="setLanguage('en')" id="lang-en" class="lang-btn px-3 py-1.5 rounded-lg text-xs font-bold transition text-purple-200 hover:text-white">
+                English
+              </button>
+              <button onclick="setLanguage('si')" id="lang-si" class="lang-btn px-3 py-1.5 rounded-lg text-xs font-bold transition text-purple-200 hover:text-white">
+                සිංහල
+              </button>
+            </div>
+
+            <!-- Cloud Sync & Multi-PC Share Button -->
+            <button onclick="openCloudSyncModal()" class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-purple-300/40 text-white font-bold text-xs shadow transition flex items-center gap-1.5">
+              <i class="fa-solid fa-cloud-arrow-up text-amber-300"></i>
+              <span data-i18n="btnCloudSync">பகிர்வு & ஒத்திசைவு</span>
+            </button>
+
+            <!-- New Complaint Quick Trigger -->
+            <button onclick="switchTab('entry')" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-indigo-950 font-bold text-xs sm:text-sm shadow-md transition flex items-center gap-1.5">
+              <i class="fa-solid fa-plus-circle"></i>
+              <span data-i18n="btnNewComplaint">புதிய முறைப்பாடு</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="flex overflow-x-auto gap-1.5 mt-4 pt-3 border-t border-indigo-400/25 no-print">
+          <button onclick="switchTab('dashboard')" id="tab-dashboard" class="nav-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 bg-white text-indigo-900 shadow-md transition whitespace-nowrap">
+            <i class="fa-solid fa-chart-pie text-purple-600"></i>
+            <span data-i18n="navDashboard">கண்காணிப்புப் பலகை & பகுப்பாய்வு</span>
+          </button>
+          <button onclick="switchTab('entry')" id="tab-entry" class="nav-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 text-purple-100 hover:bg-white/10 transition whitespace-nowrap">
+            <i class="fa-solid fa-file-pen"></i>
+            <span data-i18n="navEntry">முறைப்பாடு பதிவு / திருத்தம்</span>
+          </button>
+          <button onclick="switchTab('register')" id="tab-register" class="nav-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 text-purple-100 hover:bg-white/10 transition whitespace-nowrap">
+            <i class="fa-solid fa-table-list"></i>
+            <span data-i18n="navRegister">முறைப்பாட்டுப் பதிவேடு (Excel / Print)</span>
+          </button>
+          <button onclick="switchTab('performance')" id="tab-performance" class="nav-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 text-purple-100 hover:bg-white/10 transition whitespace-nowrap">
+            <i class="fa-solid fa-award text-amber-300"></i>
+            <span data-i18n="navPerformance">கிளை ரீதியான செயற்றிறன் & PDF அறிக்கை</span>
+          </button>
+          <button onclick="switchTab('branches')" id="tab-branches" class="nav-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 text-purple-100 hover:bg-white/10 transition whitespace-nowrap">
+            <i class="fa-solid fa-sitemap"></i>
+            <span data-i18n="navBranches">பிரிவுகள் & தள வரைபடம்</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+      <!-- ========================================================= -->
+      <!-- TAB 1: MONITORING BOARD & ANALYTICS                       -->
+      <!-- ========================================================= -->
+      <section id="view-dashboard" class="space-y-6">
+        
+        <!-- Top Filter & Action Toolbar -->
+        <div class="bg-white rounded-2xl p-4 civic-card-glow border border-purple-100 flex flex-col md:flex-row items-center justify-between gap-4 no-print">
+          <div class="flex flex-wrap items-center gap-3 w-full md:w-auto">
+            <div class="flex items-center gap-2 bg-purple-50 px-3 py-2 rounded-xl border border-purple-200">
+              <i class="fa-solid fa-calendar-days text-purple-600"></i>
+              <label for="dashMonthFilter" class="text-xs font-bold text-indigo-900" data-i18n="filterMonth">மாதம்:</label>
+              <select id="dashMonthFilter" onchange="refreshAllViews()" class="bg-transparent text-xs font-bold text-purple-900 focus:outline-none">
+                <option value="ALL" data-i18n="allMonths">அனைத்து மாதங்களும் (All Months)</option>
+              </select>
+            </div>
+
+            <div class="flex items-center gap-2 bg-indigo-50 px-3 py-2 rounded-xl border border-indigo-200">
+              <i class="fa-solid fa-building text-indigo-600"></i>
+              <label for="dashBranchFilter" class="text-xs font-bold text-indigo-900" data-i18n="filterBranch">பிரிவு:</label>
+              <select id="dashBranchFilter" onchange="refreshAllViews()" class="bg-transparent text-xs font-bold text-indigo-900 focus:outline-none max-w-[200px]">
+                <option value="ALL" data-i18n="allBranches">அனைத்து பிரிவுகளும் (All Branches)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 w-full md:w-auto justify-end">
+            <button onclick="openBranchReportModal('ALL')" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-indigo-950 text-xs font-extrabold shadow transition flex items-center gap-1.5">
+              <i class="fa-solid fa-file-pdf"></i>
+              <span data-i18n="btnBranchPdf">கிளை அறிக்கை (PDF)</span>
+            </button>
+            <button onclick="exportToExcel()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow transition flex items-center gap-1.5">
+              <i class="fa-solid fa-file-excel"></i>
+              <span data-i18n="btnExportExcel">Excel பதிவிறக்கம்</span>
+            </button>
+            <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold shadow transition flex items-center gap-1.5">
+              <i class="fa-solid fa-print"></i>
+              <span data-i18n="btnPrint">அச்சிடு (Print)</span>
+            </button>
+            <button onclick="shareSummaryReport()" class="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow transition flex items-center gap-1.5">
+              <i class="fa-solid fa-share-nodes"></i>
+              <span data-i18n="btnShare">பகிர் (Share)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- KPI Summary Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <!-- Total Complaints -->
+          <div class="bg-white rounded-2xl p-5 civic-card-glow border-l-4 border-indigo-600 relative overflow-hidden">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-xs font-bold text-slate-500 uppercase" data-i18n="kpiTotal">மொத்த முறைப்பாடுகள்</p>
+                <h3 id="kpi-total" class="text-3xl font-extrabold text-indigo-950 mt-1">0</h3>
+              </div>
+              <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-xl">
+                <i class="fa-solid fa-folder-open"></i>
+              </div>
+            </div>
+            <p id="kpi-this-month" class="text-xs font-semibold text-indigo-600 mt-3">நடப்பு மாதம்: 0</p>
+          </div>
+
+          <!-- Pending / In Progress -->
+          <div class="bg-white rounded-2xl p-5 civic-card-glow border-l-4 border-amber-500 relative overflow-hidden">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-xs font-bold text-slate-500 uppercase" data-i18n="kpiPending">நிலுவையில் உள்ளவை</p>
+                <h3 id="kpi-pending" class="text-3xl font-extrabold text-amber-600 mt-1">0</h3>
+              </div>
+              <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl">
+                <i class="fa-solid fa-hourglass-half"></i>
+              </div>
+            </div>
+            <p id="kpi-pending-pct" class="text-xs font-semibold text-amber-700 mt-3">0% மொத்தத்தில்</p>
+          </div>
+
+          <!-- Interim Replied -->
+          <div class="bg-white rounded-2xl p-5 civic-card-glow border-l-4 border-purple-600 relative overflow-hidden">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-xs font-bold text-slate-500 uppercase" data-i18n="kpiInterim">இடைக்கால பதில்</p>
+                <h3 id="kpi-interim" class="text-3xl font-extrabold text-purple-700 mt-1">0</h3>
+              </div>
+              <div class="w-12 h-12 rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center text-xl">
+                <i class="fa-solid fa-reply"></i>
+              </div>
+            </div>
+            <p id="kpi-interim-pct" class="text-xs font-semibold text-purple-700 mt-3">0% வழங்கப்பட்டது</p>
+          </div>
+
+          <!-- Final Resolved -->
+          <div class="bg-white rounded-2xl p-5 civic-card-glow border-l-4 border-emerald-600 relative overflow-hidden">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-xs font-bold text-slate-500 uppercase" data-i18n="kpiResolved">இறுதிப் பதில் / தீர்வு</p>
+                <h3 id="kpi-resolved" class="text-3xl font-extrabold text-emerald-600 mt-1">0</h3>
+              </div>
+              <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl">
+                <i class="fa-solid fa-circle-check"></i>
+              </div>
+            </div>
+            <p id="kpi-resolved-pct" class="text-xs font-semibold text-emerald-700 mt-3">0% தீர்வு விகிதம்</p>
+          </div>
+
+          <!-- Citizen Satisfaction -->
+          <div class="bg-gradient-to-br from-indigo-900 to-purple-800 text-white rounded-2xl p-5 civic-card-glow relative overflow-hidden">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-xs font-bold text-purple-200 uppercase" data-i18n="kpiSatisfaction">திருப்தி விகிதம்</p>
+                <h3 id="kpi-satisfaction" class="text-3xl font-extrabold text-amber-300 mt-1">0%</h3>
+              </div>
+              <div class="w-12 h-12 rounded-2xl bg-white/15 text-amber-300 flex items-center justify-center text-xl">
+                <i class="fa-solid fa-face-smile"></i>
+              </div>
+            </div>
+            <p id="kpi-top-branch-mini" class="text-xs font-medium text-purple-200 mt-3 truncate">அதிக முறைப்பாடு: -</p>
+          </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Monthly Volume Chart -->
+          <div class="bg-white rounded-2xl p-5 civic-card-glow border border-purple-100 lg:col-span-2">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="text-base font-extrabold text-indigo-950" data-i18n="chartMonthlyTitle">மாதாந்த முறைப்பாடுகள் பகுப்பாய்வு (Monthly Trend)</h3>
+                <p class="text-xs text-slate-500" data-i18n="chartMonthlySub">மாதம் வாரியாக பெறப்பட்ட மற்றும் தீர்க்கப்பட்ட முறைப்பாடுகளின் எண்ணிக்கை</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-purple-50 text-purple-700 text-xs font-bold">Monthly Analytics</span>
+            </div>
+            <div class="h-64 w-full">
+              <canvas id="monthlyChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Status Doughnut Chart -->
+          <div class="bg-white rounded-2xl p-5 civic-card-glow border border-purple-100">
+            <div class="mb-4">
+              <h3 class="text-base font-extrabold text-indigo-950" data-i18n="chartStatusTitle">தீர்வு நிலை சதவீதம் (%)</h3>
+              <p class="text-xs text-slate-500" data-i18n="chartStatusSub">நிலுவை, இடைக்கால மற்றும் இறுதிப் பதில் விகிதம்</p>
+            </div>
+            <div class="h-64 w-full flex items-center justify-center">
+              <canvas id="statusChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Branch-Wise Percentage Breakdown & Service Improvement Action Panel -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Branch Bar Chart -->
+          <div class="bg-white rounded-2xl p-5 civic-card-glow border border-purple-100 lg:col-span-2">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="text-base font-extrabold text-indigo-950" data-i18n="chartBranchTitle">பிரிவு வாரியான முறைப்பாடுகள் (Branch-wise Distribution)</h3>
+                <p class="text-xs text-slate-500" data-i18n="chartBranchSub">அதிக முறைப்பாடுகள் வரும் பிரிவுகளை அடையாளம் காணல்</p>
+              </div>
+              <button onclick="switchTab('performance')" class="px-3 py-1.5 rounded-xl bg-purple-100 hover:bg-purple-200 text-purple-900 text-xs font-bold transition no-print">
+                <span data-i18n="btnViewBranchPerf">கிளை செயற்றிறன் பார்வை →</span>
+              </button>
+            </div>
+            <div class="h-72 w-full">
+              <canvas id="branchChart"></canvas>
+            </div>
+          </div>
+
+          <!-- AI Service Satisfaction & High-Complaint Branch Improvement Box -->
+          <div class="bg-white rounded-2xl p-5 civic-card-glow border border-purple-100 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center gap-2 mb-3">
+                <span class="w-8 h-8 rounded-xl bg-purple-600 text-white flex items-center justify-center">
+                  <i class="fa-solid fa-wand-magic-sparkles"></i>
+                </span>
+                <div>
+                  <h3 class="text-sm font-extrabold text-indigo-950" data-i18n="aiInsightTitle">AI சேவை மேம்பாட்டுப் பரிந்துரை</h3>
+                  <p class="text-[11px] text-slate-500" data-i18n="aiInsightSub">கிளையை அழுத்தி PDF அறிக்கை பெறலாம்</p>
+                </div>
+              </div>
+              <div id="branchPercentageList" class="space-y-3 mt-4 max-h-64 overflow-y-auto pr-1">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+            <button onclick="openAiChatWithPrompt('அதிக முறைப்பாடுகள் வரும் பிரிவுகளில் சேவைகளை எவ்வாறு திருப்திகரமாக மேம்படுத்தலாம்?')" class="mt-4 w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-indigo-700 to-purple-700 hover:from-indigo-800 hover:to-purple-800 text-white text-xs font-bold shadow transition flex items-center justify-center gap-2 no-print">
+              <i class="fa-solid fa-robot"></i>
+              <span data-i18n="btnAskAiInsight">AI உதவியாளரிடம் விரிவாகக் கேட்கவும்</span>
+            </button>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 2: COMPLAINT SELF-ENTRY & REPLY UPDATE FORM           -->
+      <!-- ========================================================= -->
+      <section id="view-entry" class="hidden space-y-6">
+        <div class="bg-white rounded-2xl p-6 civic-card-glow border border-purple-100">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-purple-100">
+            <div>
+              <h2 id="formModeTitle" class="text-lg sm:text-xl font-extrabold text-indigo-950" data-i18n="formHeaderNew">
+                புதிய பொதுமக்கள் முறைப்பாடு பதிவு செய்தல்
+              </h2>
+              <p class="text-xs text-slate-500" data-i18n="formSubHeader">
+                பெறப்பட்ட ஆவணம், மூலத் திகதி, சாராம்சம், ஒப்படைக்கப்பட்ட பிரிவு மற்றும் இடைக்கால / இறுதிப் பதில்களை உள்ளிடவும்.
+              </p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="resetComplaintForm()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                <i class="fa-solid fa-rotate-left mr-1"></i> <span data-i18n="btnClearForm">படிவத்தைத் துடை</span>
+              </button>
+            </div>
+          </div>
+
+          <form id="complaintForm" onsubmit="handleComplaintSubmit(event)" class="mt-5 space-y-6">
+            <input type="hidden" id="editRecordId" value="" />
+
+            <!-- Section A: Receipt & Source Details -->
+            <div class="bg-purple-50/60 p-4 rounded-2xl border border-purple-100 space-y-4">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-purple-800 flex items-center gap-2">
+                <i class="fa-solid fa-inbox"></i>
+                <span data-i18n="secReceipt">1. ஆவணம் பெறப்பட்ட விபரம் (Receipt & Source Details)</span>
+              </h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-indigo-950 mb-1" data-i18n="lblRefNo">பதிவு இலக்கம் (Ref No) *</label>
+                  <input type="text" id="fRefNo" required placeholder="DS/VSW/CMP/2026/009" class="w-full px-3.5 py-2.5 rounded-xl border border-purple-200 bg-white text-sm font-semibold focus:ring-2 focus:ring-purple-500 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-indigo-950 mb-1" data-i18n="lblDateReceived">பெறப்பட்ட திகதி (Date Received) *</label>
+                  <input type="date" id="fDateReceived" required class="w-full px-3.5 py-2.5 rounded-xl border border-purple-200 bg-white text-sm font-semibold focus:ring-2 focus:ring-purple-500 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-indigo-950 mb-1" data-i18n="lblReceivedFrom">எங்கிருந்து / யாரிடமிருந்து வந்தது *</label>
+                  <input type="text" id="fReceivedFrom" required placeholder="உம்: க.சுந்தரம் / மாவட்ட செயலகம் / தபால்" class="w-full px-3.5 py-2.5 rounded-xl border border-purple-200 bg-white text-sm focus:ring-2 focus:ring-purple-500 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-indigo-950 mb-1" data-i18n="lblSourceDate">கடித / மூலத் திகதி (Source Date)</label>
+                  <input type="date" id="fSourceDate" class="w-full px-3.5 py-2.5 rounded-xl border border-purple-200 bg-white text-sm font-semibold focus:ring-2 focus:ring-purple-500 focus:outline-none" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-indigo-950 mb-1" data-i18n="lblChannel">பெறப்பட்ட வழிமுறை (Channel)</label>
+                  <select id="fChannel" class="w-full px-3.5 py-2.5 rounded-xl border border-purple-200 bg-white text-sm font-semibold focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                    <option value="நேரில் (In-Person)">நேரில் (In-Person)</option>
+                    <option value="தபால் (Post)">தபால் (Post)</option>
+                    <option value="மாவட்ட செயலகம் / அமைச்சு (District/Ministry)">மாவட்ட செயலகம் / அமைச்சு</option>
+                    <option value="இணையம் / மின்னஞ்சல் (Online/Email)">இணையம் / மின்னஞ்சல்</option>
+                    <option value="முறைப்பாட்டுப் பெட்டி (Complaint Box)">முறைப்பாட்டுப் பெட்டி</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-indigo-950 mb-1" data-i18n="lblComplainantPhone">முறைப்பாட்டாளர் தொலைபேசி</label>
+                  <input type="text" id="fPhone" placeholder="077XXXXXXX" class="w-full px-3.5 py-2.5 rounded-xl border border-purple-200 bg-white text-sm focus:ring-2 focus:ring-purple-500 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-indigo-950 mb-1" data-i18n="lblGNDivision">கிராம அலுவலர் பிரிவு (GN Division J/129–J/156)</label>
+                  <input type="text" id="fGnDivision" placeholder="உம்: J/138 சண்டிலிப்பாய் மத்தி" class="w-full px-3.5 py-2.5 rounded-xl border border-purple-200 bg-white text-sm focus:ring-2 focus:ring-purple-500 focus:outline-none" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Section B: Complaint Summary & Branch Assignment -->
+            <div class="bg-indigo-50/60 p-4 rounded-2xl border border-indigo-100 space-y-4">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-indigo-800 flex items-center gap-2">
+                <i class="fa-solid fa-share-from-square"></i>
+                <span data-i18n="secAssignment">2. முறைப்பாட்டுச் சாராம்சம் & பிரிவுக்கு ஒப்படைத்தல் (Summary & Branch Handover)</span>
+              </h3>
+
+              <div>
+                <label class="block text-xs font-bold text-indigo-950 mb-1" data-i18n="lblSummary">முறைப்பாட்டின் சாராம்சம் (Complaint Summary) *</label>
+                <textarea id="fSummary" rows="2" required placeholder="முறைப்பாட்டின் சுருக்கமான விபரத்தை இங்கே உள்ளிடவும்..." class="w-full px-3.5 py-2.5 rounded-xl border border-indigo-200 bg-white text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-indigo-950 mb-1" data-i18n="lblAssignBranch">ஒப்படைக்கப்படும் பிரிவு (Branch & Room No) *</label>
+                  <select id="fBranchId" required onchange="populateCharterServicesForBranch()" class="w-full px-3.5 py-2.5 rounded-xl border border-indigo-200 bg-white text-sm font-semibold focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    <!-- Populated dynamically -->
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-indigo-950 mb-1" data-i18n="lblCharterService">தொடர்புடைய குடிமக்கள் சாசன சேவை (Citizen Charter)</label>
+                  <select id="fCharterService" class="w-full px-3.5 py-2.5 rounded-xl border border-indigo-200 bg-white text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    <option value="">-- பொதுவான முறைப்பாடு / சேவையைத் தெரிவு செய்க --</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-indigo-950 mb-1" data-i18n="lblHandoverDate">பிரிவுக்கு கையளித்த திகதி (Handover Date)</label>
+                  <input type="date" id="fHandoverDate" class="w-full px-3.5 py-2.5 rounded-xl border border-indigo-200 bg-white text-sm font-semibold focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Section C: Interim & Final Reply Tracking -->
+            <div class="bg-emerald-50/50 p-4 rounded-2xl border border-emerald-200/80 space-y-4">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-800 flex items-center gap-2">
+                <i class="fa-solid fa-reply-all"></i>
+                <span data-i18n="secReplies">3. இடைக்காலப் பதில் & இறுதிப் பதில் விபரங்கள் (Interim & Final Response Tracking)</span>
+              </h3>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label class="block text-xs font-bold text-indigo-950 mb-1" data-i18n="lblInterimStatus">இடைக்கால பதில் வழங்கப்பட்டதா? (Interim Reply)</label>
+                  <select id="fInterimStatus" class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 bg-white text-sm font-semibold focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                    <option value="No">இல்லை (No)</option>
+                    <option value="Yes">ஆம் - வழங்கப்பட்டது (Yes)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-indigo-950 mb-1" data-i18n="lblInterimDate">இடைக்கால பதில் திகதி (Interim Date)</label>
+                  <input type="date" id="fInterimDate" class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 bg-white text-sm font-semibold focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-indigo-950 mb-1" data-i18n="lblInterimNote">இடைக்கால பதில் சுருக்கம்</label>
+                  <input type="text" id="fInterimNote" placeholder="உம்: கள விஜயம் மேற்கொள்ளப்பட்டது" class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 bg-white text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-emerald-200/60">
+                <div>
+                  <label class="block text-xs font-bold text-indigo-950 mb-1" data-i18n="lblFinalStatus">இறுதிப் பதில் நிலை (Final Status) *</label>
+                  <select id="fStatus" required class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 bg-white text-sm font-bold focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                    <option value="Pending">நிலுவையில் (Pending)</option>
+                    <option value="In Progress">நடவடிக்கையில் (In Progress)</option>
+                    <option value="Resolved">இறுதிப் பதில் வழங்கப்பட்டது (Resolved)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-indigo-950 mb-1" data-i18n="lblFinalDate">இறுதிப் பதில் திகதி (Final Reply Date)</label>
+                  <input type="date" id="fFinalDate" class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 bg-white text-sm font-semibold focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-indigo-950 mb-1" data-i18n="lblSatisfaction">பொதுமக்கள் திருப்தி நிலை (Feedback)</label>
+                  <select id="fSatisfaction" class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 bg-white text-sm font-semibold focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                    <option value="Pending">காத்திருக்கிறது (Awaiting)</option>
+                    <option value="Satisfied">திருப்தி (Satisfied)</option>
+                    <option value="Needs Follow-up">மேலதிக கவனம் தேவை (Needs Follow-up)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-indigo-950 mb-1" data-i18n="lblFinalReplySummary">இறுதிப் பதில் விபரம் (Final Reply Summary)</label>
+                <textarea id="fFinalReply" rows="2" placeholder="பிரிவினால் வழங்கப்பட்ட இறுதிப் பதில் மற்றும் தீர்வு விபரம்..." class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-200 bg-white text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-end gap-3">
+              <button type="button" onclick="switchTab('register')" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-bold text-sm hover:bg-slate-100 transition">
+                <span data-i18n="btnCancel">ரத்து செய்</span>
+              </button>
+              <button type="submit" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-700 to-purple-700 hover:from-indigo-800 hover:to-purple-800 text-white font-bold text-sm shadow-lg transition flex items-center gap-2">
+                <i class="fa-solid fa-floppy-disk"></i>
+                <span id="btnSubmitLabel" data-i18n="btnSaveRecord">பதிவேட்டில் சேமிக்கவும்</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 3: FILTERABLE REGISTER, EXCEL EXPORT & PRINT VIEW     -->
+      <!-- ========================================================= -->
+      <section id="view-register" class="hidden space-y-5">
+        
+        <!-- Filter & Export Controls -->
+        <div class="bg-white rounded-2xl p-4 civic-card-glow border border-purple-100 space-y-4 no-print">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-extrabold text-indigo-950" data-i18n="regTitle">பொதுமக்கள் முறைப்பாட்டுப் பதிவேடு (Master Complaint Register)</h2>
+              <p class="text-xs text-slate-500" data-i18n="regSub">வடிகட்டி (Filter), உரிய கிளையின் பதிலைப் பதிவேற்றி, Excel ஆகப் பதிவிறக்கம் செய்யவும் அல்லது அச்சிடவும்.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="openBranchReportModal(document.getElementById('regBranchFilter').value)" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-indigo-950 text-xs font-extrabold shadow transition flex items-center gap-1.5">
+                <i class="fa-solid fa-file-pdf"></i>
+                <span data-i18n="btnBranchPdf">கிளை PDF அறிக்கை</span>
+              </button>
+              <button onclick="exportToExcel()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow transition flex items-center gap-1.5">
+                <i class="fa-solid fa-file-excel"></i>
+                <span data-i18n="btnExportExcel">Excel பதிவிறக்கம்</span>
+              </button>
+              <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold shadow transition flex items-center gap-1.5">
+                <i class="fa-solid fa-print"></i>
+                <span data-i18n="btnPrint">அச்சிடு (Print)</span>
+              </button>
+              <button onclick="shareSummaryReport()" class="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow transition flex items-center gap-1.5">
+                <i class="fa-solid fa-share-nodes"></i>
+                <span data-i18n="btnShare">பகிர் (Share)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Multi-Filter Inputs -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-purple-100">
+            <div class="relative">
+              <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-xs"></i>
+              <input type="text" id="regSearchInput" oninput="renderRegisterTable()" placeholder="தேடுக (இலக்கம், பெயர், சாராம்சம்)..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-purple-200 text-xs font-medium focus:ring-2 focus:ring-purple-500 focus:outline-none" />
+            </div>
+            <div>
+              <select id="regMonthFilter" onchange="renderRegisterTable()" class="w-full px-3 py-2 rounded-xl border border-purple-200 text-xs font-bold text-indigo-950 focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                <option value="ALL">அனைத்து மாதங்களும் (All Months)</option>
+              </select>
+            </div>
+            <div>
+              <select id="regBranchFilter" onchange="renderRegisterTable()" class="w-full px-3 py-2 rounded-xl border border-purple-200 text-xs font-bold text-indigo-950 focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                <option value="ALL">அனைத்து பிரிவுகளும் (All Branches)</option>
+              </select>
+            </div>
+            <div>
+              <select id="regStatusFilter" onchange="renderRegisterTable()" class="w-full px-3 py-2 rounded-xl border border-purple-200 text-xs font-bold text-indigo-950 focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                <option value="ALL">அனைத்து நிலைகளும் (All Status)</option>
+                <option value="Pending">நிலுவையில் (Pending)</option>
+                <option value="In Progress">நடவடிக்கையில் (In Progress)</option>
+                <option value="Resolved">இறுதிப் பதில் வழங்கப்பட்டது (Resolved)</option>
+                <option value="INTERIM_YES">இடைக்கால பதில் வழங்கப்பட்டது (Interim Replied)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Register Table Card -->
+        <div class="bg-white rounded-2xl civic-card-glow border border-purple-100 overflow-hidden print-full">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-indigo-950 text-white text-[11px] uppercase tracking-wider">
+                  <th class="py-3.5 px-3 font-bold">இலக்கம் / திகதி</th>
+                  <th class="py-3.5 px-3 font-bold">எங்கிருந்து / மூலத் திகதி</th>
+                  <th class="py-3.5 px-3 font-bold">முறைப்பாட்டின் சாராம்சம்</th>
+                  <th class="py-3.5 px-3 font-bold">பிரிவு & கையளித்த திகதி</th>
+                  <th class="py-3.5 px-3 font-bold">இடைக்கால பதில்</th>
+                  <th class="py-3.5 px-3 font-bold">இறுதிப் பதில் & நிலை</th>
+                  <th class="py-3.5 px-3 font-bold text-center no-print">பதில் / செயல்கள்</th>
+                </tr>
+              </thead>
+              <tbody id="registerTableBody" class="divide-y divide-purple-100 text-xs">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+          <div id="registerEmptyState" class="hidden py-12 text-center text-slate-500">
+            <i class="fa-solid fa-folder-open text-4xl text-purple-300 mb-2"></i>
+            <p class="font-bold text-sm">பொருத்தமான முறைப்பாடுகள் எதுவும் இல்லை.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 4: INDIVIDUAL BRANCH PERFORMANCE & PRINTABLE REPORT   -->
+      <!-- ========================================================= -->
+      <section id="view-performance" class="hidden space-y-6">
+        <div class="bg-white rounded-2xl p-5 civic-card-glow border border-purple-100 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-indigo-950" data-i18n="perfTitle">
+              கிளை ரீதியான செயற்றிறன் மதிப்பீடு & அச்சு அறிக்கை (Branch Performance & PDF Report)
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5" data-i18n="perfSub">
+              ஒவ்வொரு கிளையினதும் தீர்வு விகிதம், சராசரி பதில் நாட்கள் மற்றும் நிலுவை விபரங்களைப் பார்வையிட்டு A4 PDF அறிக்கையாகப் பெறலாம்.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 no-print">
+            <select id="perfBranchQuickSelect" onchange="openBranchReportModal(this.value)" class="px-3.5 py-2 rounded-xl border border-purple-300 bg-purple-50 text-xs font-bold text-indigo-950 focus:outline-none">
+              <option value="">-- கிளையைத் தெரிவு செய்து PDF அறிக்கை பெறுக --</option>
+            </select>
+            <button onclick="openBranchReportModal('ALL')" class="px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-700 to-purple-700 hover:from-indigo-800 hover:to-purple-800 text-white text-xs font-bold shadow transition flex items-center gap-1.5">
+              <i class="fa-solid fa-print"></i>
+              <span data-i18n="btnFullOfficePdf">முழு அலுவலக அறிக்கை (PDF)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Branch Performance Scorecards Grid -->
+        <div id="branchPerformanceGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 5: BRANCH DIRECTORY, CITIZEN CHARTER & FLOOR PLAN     -->
+      <!-- ========================================================= -->
+      <section id="view-branches" class="hidden space-y-6">
+        
+        <!-- Citizen Charter & Floor Plan Header Banner -->
+        <div class="bg-gradient-to-r from-purple-900 via-indigo-900 to-violet-800 text-white rounded-2xl p-5 shadow-lg border border-purple-400/30 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div class="flex items-start gap-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-amber-400 text-indigo-950 flex items-center justify-center text-xl font-extrabold shrink-0 shadow">
+              <i class="fa-solid fa-sitemap"></i>
+            </div>
+            <div>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-amber-400 text-indigo-950">
+                பிரதேச செயலகம் சண்டிலிப்பாய் | Divisional Secretariat
+              </span>
+              <h3 class="text-base sm:text-lg font-extrabold mt-1">
+                பிரிவுகள், குடிமக்கள் சாசனம் & தளவமைப்பு வரைபடம் (Branch Directory & Layout Map)
+              </h3>
+              <p class="text-xs text-purple-200 mt-0.5">
+                அலுவலகப் பிரிவுகளின் அறை இலக்கங்கள் (Ground & Upper Floor) மற்றும் குடிமக்கள் சாசன சேவை விபரங்களை இங்கே பார்வையிடலாம்.
+              </p>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2 shrink-0 no-print">
+            <label for="charterExcelUpload" class="cursor-pointer px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-xs font-bold transition flex items-center gap-1.5">
+              <i class="fa-solid fa-file-excel text-emerald-300"></i>
+              <span>Citizen Charter Excel பதிவேற்று</span>
+            </label>
+            <input type="file" id="charterExcelUpload" accept=".xlsx,.xls,.csv" class="hidden" />
+
+            <label for="floorPlanUpload" class="cursor-pointer px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-indigo-950 text-xs font-bold transition flex items-center gap-1.5 shadow">
+              <i class="fa-solid fa-map"></i>
+              <span>வரைபடம் பதிவேற்று</span>
+            </label>
+            <input type="file" id="floorPlanUpload" accept="image/*" class="hidden" />
+          </div>
+        </div>
+
+        <!-- Interactive Office Layout Map (Ground Floor & Upper Floor) -->
+        <div class="bg-white rounded-2xl p-5 civic-card-glow border border-purple-100">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-base font-extrabold text-indigo-950">பிரதேச செயலகத் தளவமைப்பு வரைபடம் (Layout Map - Ground & Upper Floor)</h3>
+              <p class="text-xs text-slate-500">பிரிவு அறை இலக்கத்தை அழுத்தி அப் பிரிவின் முறைப்பாடுகள் மற்றும் குடிமக்கள் சாசன சேவைகளைப் பார்க்கவும்.</p>
+            </div>
+            <div class="flex items-center gap-3 text-[11px] font-bold">
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-indigo-600 inline-block"></span> Ground Floor (1–23, 35–38)</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-purple-600 inline-block"></span> Upper Floor (24–34)</span>
+            </div>
+          </div>
+
+          <!-- Optional Uploaded Map Image Container -->
+          <div id="uploadedFloorPlanContainer" class="hidden mb-5 p-3 rounded-2xl bg-slate-50 border border-purple-200 text-center">
+            <img id="uploadedFloorPlanImg" src="" alt="Uploaded Office Floor Plan" class="max-h-96 mx-auto rounded-xl shadow" />
+          </div>
+
+          <!-- Interactive Architectural Grid Map -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Ground Floor -->
+            <div class="bg-indigo-50/60 rounded-2xl p-4 border border-indigo-200">
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-indigo-900 mb-3 flex items-center justify-between">
+                <span><i class="fa-solid fa-layer-group mr-1.5 text-indigo-600"></i> கீழ்தளம் / Ground Floor / බිම් මහල</span>
+                <span class="text-[10px] bg-indigo-200 text-indigo-900 px-2 py-0.5 rounded-full">Rooms 1–23 & 35–38</span>
+              </h4>
+              <div id="groundFloorGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+            <!-- Upper Floor -->
+            <div class="bg-purple-50/60 rounded-2xl p-4 border border-purple-200">
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-purple-900 mb-3 flex items-center justify-between">
+                <span><i class="fa-solid fa-stairs mr-1.5 text-purple-600"></i> மேல்தளம் / Upper Floor / ඉහළ මහල</span>
+                <span class="text-[10px] bg-purple-200 text-purple-900 px-2 py-0.5 rounded-full">Rooms 24–34</span>
+              </h4>
+              <div id="upperFloorGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Citizen Charter Service Explorer -->
+        <div class="bg-white rounded-2xl p-5 civic-card-glow border border-purple-100">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 class="text-base font-extrabold text-indigo-950">குடிமக்கள் சாசனம் & பிரிவு விபரங்கள் (Citizen Charter & Branch Directory)</h3>
+              <p class="text-xs text-slate-500">பிரதான சேவைப் பிரிவுகள், அறை இலக்கங்கள், சேவைக் கால அளவு மற்றும் பொறுப்பு உத்தியோகத்தர்கள்</p>
+            </div>
+            <select id="charterBranchSelector" onchange="renderCharterDetails()" class="px-3.5 py-2 rounded-xl border border-purple-200 text-xs font-bold text-indigo-950 bg-purple-50 focus:outline-none">
+              <!-- Populated dynamically -->
+            </select>
+          </div>
+          <div id="charterDetailsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-indigo-950 text-purple-200 text-xs py-4 px-4 mt-8 border-t border-purple-800/50 no-print">
+      <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+        <p class="font-semibold">© 2026 பிரதேச செயலகம், வலிகாமம் தென்மேற்கு (சண்டிலிப்பாய்) | Divisional Secretariat, Sandilipay.</p>
+        <p class="text-[11px] text-purple-300">Trilingual Citizen Charter & AI Public Complaint Monitoring System | Divisional Secretariat - Sandilipay</p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 1: QUICK BRANCH REPLY & STATUS UPDATE MODAL         -->
+  <!-- ========================================================= -->
+  <div id="quickReplyModal" class="hidden fixed inset-0 z-50 bg-indigo-950/70 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-purple-200 overflow-hidden">
+      <div class="civic-header-gradient text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm sm:text-base font-extrabold" id="qrModalTitle">கிளைப் பதில் பதிவேற்றம் (Update Branch Reply)</h3>
+          <p class="text-[11px] text-purple-200" id="qrModalSub">இடைக்கால / இறுதிப் பதில் விபரங்களை உடனுக்குடன் புதுப்பிக்கவும்</p>
+        </div>
+        <button onclick="closeQuickReplyModal()" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form onsubmit="saveQuickReply(event)" class="p-5 space-y-4 text-xs">
+        <input type="hidden" id="qrRecordId" />
+        <div class="p-3 rounded-xl bg-purple-50 border border-purple-100">
+          <p class="font-bold text-indigo-950" id="qrSummaryPreview"></p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-indigo-950 mb-1">இடைக்கால பதில் (Interim Reply)</label>
+            <select id="qrInterimStatus" class="w-full px-3 py-2 rounded-xl border border-purple-200 font-bold">
+              <option value="No">இல்லை (No)</option>
+              <option value="Yes">ஆம் - வழங்கப்பட்டது (Yes)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-indigo-950 mb-1">இடைக்கால பதில் திகதி</label>
+            <input type="date" id="qrInterimDate" class="w-full px-3 py-2 rounded-xl border border-purple-200 font-semibold" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-indigo-950 mb-1">இடைக்கால பதில் விபரம்</label>
+          <input type="text" id="qrInterimNote" placeholder="உம்: களப் பரிசோதனை மேற்கொள்ளப்பட்டது" class="w-full px-3 py-2 rounded-xl border border-purple-200" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-purple-100">
+          <div>
+            <label class="block font-bold text-indigo-950 mb-1">இறுதிப் பதில் நிலை (Status)</label>
+            <select id="qrStatus" class="w-full px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50/40 font-bold">
+              <option value="Pending">நிலுவையில் (Pending)</option>
+              <option value="In Progress">நடவடிக்கையில் (In Progress)</option>
+              <option value="Resolved">இறுதிப் பதில் வழங்கப்பட்டது (Resolved)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-indigo-950 mb-1">இறுதிப் பதில் திகதி</label>
+            <input type="date" id="qrFinalDate" class="w-full px-3 py-2 rounded-xl border border-emerald-300 font-semibold" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-indigo-950 mb-1">இறுதிப் பதில் சுருக்கம் (Final Reply)</label>
+          <textarea id="qrFinalReply" rows="2" placeholder="வழங்கப்பட்ட இறுதிப் பதில் மற்றும் தீர்வு..." class="w-full px-3 py-2 rounded-xl border border-emerald-300"></textarea>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeQuickReplyModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-bold text-slate-700">ரத்து</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-gradient-to-r from-indigo-700 to-purple-700 text-white font-bold shadow">
+            <i class="fa-solid fa-check mr-1"></i> பதில் சேமிக்கவும்
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 2: OFFICIAL A4 PRINTABLE / PDF BRANCH REPORT        -->
+  <!-- ========================================================= -->
+  <div id="branchReportModal" class="hidden fixed inset-0 z-50 bg-indigo-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div id="branchReportModalContent" class="bg-white rounded-3xl max-w-5xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-purple-200 p-5 sm:p-8">
+      
+      <!-- Modal Top Controls (Hidden when printing) -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-purple-100 no-print">
+        <div class="flex items-center gap-2">
+          <label class="text-xs font-bold text-indigo-950">கிளை தெரிவு:</label>
+          <select id="reportBranchSelector" onchange="renderBranchReportContent(this.value)" class="px-3 py-1.5 rounded-xl border border-purple-300 bg-purple-50 text-xs font-bold text-indigo-950">
+            <!-- Populated dynamically -->
+          </select>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="printBranchReportA4()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-700 to-purple-700 hover:from-indigo-800 hover:to-purple-800 text-white text-xs font-bold shadow-md flex items-center gap-1.5">
+            <i class="fa-solid fa-file-pdf"></i>
+            <span>Print / Save as PDF (A4)</span>
+          </button>
+          <button onclick="closeBranchReportModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center font-bold">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Official A4 Report Document Body -->
+      <div id="branchReportPrintableBody" class="space-y-5">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 3: REAL-TIME CLOUD SYNC & GOOGLE APPS SCRIPT GUIDE  -->
+  <!-- ========================================================= -->
+  <div id="cloudSyncModal" class="hidden fixed inset-0 z-50 bg-indigo-950/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto no-print">
+    <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-purple-200">
+      <div class="civic-header-gradient text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold flex items-center gap-2">
+            <i class="fa-solid fa-cloud-arrow-up text-amber-300"></i>
+            <span>அலுவலகக் கணினிகளுக்கான நேரடி ஒத்திசைவு & Google Sheets இணைப்பு</span>
+          </h3>
+          <p class="text-xs text-purple-200">அனைத்து கிளைகளிலும் ஒரே நேரத்தில் தரவுகள் புதுப்பிக்கப்படுவதற்கான அமைப்பு</p>
+        </div>
+        <button onclick="closeCloudSyncModal()" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-5 text-xs">
+        <!-- Active Firebase Real-time Sync Status -->
+        <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-lg shrink-0">
+            <i class="fa-solid fa-bolt"></i>
+          </div>
+          <div>
+            <h4 class="text-sm font-extrabold text-emerald-950" id="modalSyncHeadline">1. உள்ளமைக்கப்பட்ட நேரடி முகில் ஒத்திசைவு (Built-in Real-Time Cloud Sync)</h4>
+            <p class="text-emerald-800 mt-1 leading-relaxed" id="modalSyncDesc">
+              இந்தத் தொகுதி நேரடி முகில் தரவுத்தளத்துடன் இணைக்கப்பட்டுள்ளது. ஒரு உத்தியோகத்தர் முறைப்பாட்டைப் பதிந்தால் அல்லது கிளைப் பதிலை (இடைக்கால / இறுதிப் பதில்) அப்டேட் செய்தால், ஏனைய அனைத்து கணினிகளிலும் உடனுக்குடன் தானாகவே புதுப்பிக்கப்படும்.
+            </p>
+          </div>
+        </div>
+
+        <!-- Optional Google Sheets Apps Script Webhook Bridge -->
+        <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200 space-y-3">
+          <h4 class="text-sm font-extrabold text-indigo-950 flex items-center gap-2">
+            <i class="fa-solid fa-table text-purple-700"></i>
+            <span>2. விருப்பத்திற்குரிய Google Sheets இணைப்பு (Google Apps Script Web App URL)</span>
+          </h4>
+          <p class="text-slate-700 leading-relaxed">
+            உங்கள் அலுவலக Google Drive-இல் உள்ள Google Sheet ஒன்றிலும் தரவுகள் தானாகச் சேமிக்கப்பட வேண்டுமெனில், கீழுள்ள Apps Script குறியீட்டை உங்கள் Google Sheet-இல் இட்டு <strong>Deploy → Web App (Anyone)</strong> மூலம் கிடைக்கும் URL இணைப்பை இங்கே சேமிக்கவும்:
+          </p>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="url" id="googleScriptUrlInput" placeholder="https://script.google.com/macros/s/....../exec" class="flex-1 px-3.5 py-2.5 rounded-xl border border-purple-300 bg-white font-mono text-xs focus:outline-none focus:ring-2 focus:ring-purple-500" />
+            <button onclick="saveGoogleScriptUrl()" class="px-4 py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white font-bold shadow">
+              URL இணைக்கவும்
+            </button>
+            <button onclick="syncFromGoogleSheetNow()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow">
+              Sheet-இலிருந்து பெறுக
+            </button>
+          </div>
+
+          <!-- Copyable Google Apps Script Code -->
+          <div class="mt-3">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-bold text-indigo-950">Google Sheet → Extensions → Apps Script (Code.gs):</span>
+              <button onclick="copyAppsScriptCode()" class="px-2.5 py-1 rounded-lg bg-purple-700 hover:bg-purple-800 text-white font-bold text-[11px]">
+                <i class="fa-solid fa-copy mr-1"></i> குறியீட்டை நகலெடு (Copy Code)
+              </button>
+            </div>
+            <pre id="appsScriptCodeBlock" class="p-3 rounded-xl bg-indigo-950 text-emerald-300 font-mono text-[11px] overflow-x-auto leading-relaxed">function doGet(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var data = sheet.getDataRange().getValues();
+  if (data.length <= 1) return ContentService.createTextOutput("[]").setMimeType(ContentService.MimeType.JSON);
+  var headers = data[0];
+  var rows = [];
+  for (var i = 1; i < data.length; i++) {
+    var obj = {};
+    for (var j = 0; j < headers.length; j++) obj[headers[j]] = data[i][j];
+    rows.push(obj);
+  }
+  return ContentService.createTextOutput(JSON.stringify(rows)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var payload = JSON.parse(e.postData.contents);
+  var records = payload.records || [];
+  sheet.clearContents();
+  var headers = ["id","refNo","dateReceived","receivedFrom","sourceDate","channel","phone","gnDivision","summary","branchId","charterService","handoverDate","interimStatus","interimDate","interimNote","status","finalDate","finalReply","satisfaction"];
+  sheet.appendRow(headers);
+  records.forEach(function(r) {
+    sheet.appendRow(headers.map(function(h) { return r[h] || ""; }));
+  });
+  return ContentService.createTextOutput(JSON.stringify({status:"ok", count:records.length})).setMimeType(ContentService.MimeType.JSON);
+}</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- CUTE CAP-WEARING AI ASSISTANT MASCOT & CHAT DRAWER         -->
+  <!-- ========================================================= -->
+  <div id="aiMascotLauncher" onclick="toggleAiChat()" class="fixed bottom-5 right-5 z-40 cursor-pointer select-none group no-print" title="AI உதவியாளருடன் பேசுங்கள் | Ask AI Assistant">
+    <div class="relative flex items-end">
+      <!-- Speech Bubble Badge -->
+      <div class="mr-2 mb-4 bg-white text-indigo-950 px-3.5 py-2 rounded-2xl rounded-br-none shadow-xl border-2 border-purple-400 text-xs font-extrabold transition transform group-hover:-translate-y-1">
+        <div class="flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+          <span data-i18n="mascotBubble">AI உதவியாளர்! கேளுங்கள்</span>
+        </div>
+        <p class="text-[10px] font-medium text-purple-700 mt-0.5" data-i18n="mascotSub">முறைப்பாடுகள் பற்றி அறிய...</p>
+      </div>
+
+      <!-- Mascot SVG Character with Cute Officer/Civic Cap & Waving Hand -->
+      <div class="relative w-20 h-24 mascot-float">
+        <div class="absolute inset-2 rounded-full bg-purple-500/30 mascot-ring"></div>
+        <svg viewBox="0 0 120 140" class="w-full h-full drop-shadow-xl">
+          <!-- Hanging/Peeking Civic Rope/Hook at Top -->
+          <path d="M60 0 L60 14" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="60" cy="4" r="3.5" fill="#fbbf24"/>
+
+          <!-- Cute Cap / Hat (Royal Purplish-Blue with Gold Visor & Emblem) -->
+          <path d="M30 34 C30 16, 90 16, 90 34 Z" fill="#4c1d95" stroke="#fde047" stroke-width="2"/>
+          <ellipse cx="60" cy="34" rx="34" ry="7" fill="#312e81" stroke="#fbbf24" stroke-width="1.8"/>
+          <!-- Cap Gold Crest -->
+          <circle cx="60" cy="23" r="5" fill="#fbbf24"/>
+          <circle cx="60" cy="23" r="2.2" fill="#4c1d95"/>
+
+          <!-- Robot / Cute AI Head -->
+          <rect x="32" y="36" width="56" height="44" rx="20" fill="#ffffff" stroke="#6d28d9" stroke-width="3"/>
+          <!-- Ear Pods -->
+          <rect x="24" y="50" width="8" height="16" rx="4" fill="#7c3aed"/>
+          <rect x="88" y="50" width="8" height="16" rx="4" fill="#7c3aed"/>
+
+          <!-- Screen Face -->
+          <rect x="39" y="43" width="42" height="28" rx="12" fill="#1e1b4b"/>
+          <!-- Glowing Happy Eyes -->
+          <circle cx="51" cy="55" r="4.5" fill="#38bdf8"/>
+          <circle cx="52.5" cy="53.5" r="1.5" fill="#ffffff"/>
+          <circle cx="69" cy="55" r="4.5" fill="#38bdf8"/>
+          <circle cx="70.5" cy="53.5" r="1.5" fill="#ffffff"/>
+          <!-- Rosy Cheeks -->
+          <ellipse cx="45" cy="62" rx="3.5" ry="2" fill="#f472b6" opacity="0.7"/>
+          <ellipse cx="75" cy="62" rx="3.5" ry="2" fill="#f472b6" opacity="0.7"/>
+          <!-- Cheerful Smile -->
+          <path d="M54 62 Q60 68 66 62" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+
+          <!-- Torso / Civic Coat -->
+          <path d="M38 83 C38 78, 82 78, 82 83 L86 114 C86 120, 34 120, 34 114 Z" fill="url(#coatGrad)" stroke="#4c1d95" stroke-width="2.5"/>
+          <!-- Tie / Collar -->
+          <polygon points="60,82 55,95 60,104 65,95" fill="#fbbf24"/>
+
+          <!-- Waving Left Arm -->
+          <g class="mascot-hand">
+            <path d="M35 88 Q16 74 20 58" stroke="#6d28d9" stroke-width="7" stroke-linecap="round" fill="none"/>
+            <circle cx="20" cy="56" r="6" fill="#fbbf24" stroke="#4c1d95" stroke-width="2"/>
+          </g>
+
+          <!-- Right Arm Holding Mini Tablet/Folder -->
+          <path d="M84 88 Q98 96 90 108" stroke="#6d28d9" stroke-width="7" stroke-linecap="round" fill="none"/>
+          <rect x="74" y="96" width="22" height="16" rx="3" fill="#ddd6fe" stroke="#4c1d95" stroke-width="1.5"/>
+
+          <defs>
+            <linearGradient id="coatGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#4f46e5"/>
+              <stop offset="100%" stop-color="#7c3aed"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive AI Chat Assistant Drawer -->
+  <div id="aiChatWindow" class="hidden fixed bottom-5 right-5 z-50 w-[94vw] sm:w-[420px] max-h-[82vh] bg-white rounded-3xl shadow-2xl border-2 border-purple-300 flex flex-col overflow-hidden no-print">
+    <!-- Chat Header -->
+    <div class="civic-header-gradient text-white px-4 py-3.5 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-2xl bg-white/15 border border-amber-300/60 flex items-center justify-center text-amber-300 text-lg shadow">
+          <i class="fa-solid fa-user-astronaut"></i>
+        </div>
+        <div>
+          <h4 class="text-sm font-extrabold flex items-center gap-1.5">
+            <span>சண்டிலிப்பாய் DS AI உதவியாளர்</span>
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          </h4>
+          <p class="text-[10px] text-purple-200">தமிழ் • English • සිංහල | Live Data Analytics</p>
+        </div>
+      </div>
+      <button onclick="toggleAiChat()" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <!-- Quick Prompt Chips -->
+    <div class="bg-purple-50 px-3 py-2 border-b border-purple-100 flex gap-1.5 overflow-x-auto">
+      <button onclick="askAiFromChip('இந்த மாதத்தில் எத்தனை முறைப்பாடுகள் வந்துள்ளன?')" class="px-2.5 py-1 rounded-full bg-white hover:bg-purple-600 hover:text-white text-purple-900 border border-purple-200 text-[11px] font-bold whitespace-nowrap transition">
+        📅 இந்த மாத முறைப்பாடுகள்?
+      </button>
+      <button onclick="askAiFromChip('எந்தப் பிரிவில் அதிக முறைப்பாடுகள் உள்ளன?')" class="px-2.5 py-1 rounded-full bg-white hover:bg-purple-600 hover:text-white text-purple-900 border border-purple-200 text-[11px] font-bold whitespace-nowrap transition">
+        🏢 அதிக முறைப்பாடு பிரிவு?
+      </button>
+      <button onclick="askAiFromChip('நிலுவையில் உள்ள முறைப்பாடுகள் எவை?')" class="px-2.5 py-1 rounded-full bg-white hover:bg-purple-600 hover:text-white text-purple-900 border border-purple-200 text-[11px] font-bold whitespace-nowrap transition">
+        ⏳ நிலுவை விபரம்?
+      </button>
+      <button onclick="askAiFromChip('Show full English summary')" class="px-2.5 py-1 rounded-full bg-white hover:bg-purple-600 hover:text-white text-purple-900 border border-purple-200 text-[11px] font-bold whitespace-nowrap transition">
+        📊 English Summary
+      </button>
+    </div>
+
+    <!-- Chat Messages Feed -->
+    <div id="aiChatMessages" class="flex-1 p-4 space-y-3 overflow-y-auto bg-slate-50/70 text-xs">
+      <!-- Initial Greeting -->
+      <div class="flex items-start gap-2.5">
+        <div class="w-7 h-7 rounded-full bg-purple-700 text-white flex items-center justify-center shrink-0 mt-0.5 text-xs">
+          <i class="fa-solid fa-robot"></i>
+        </div>
+        <div class="bg-white p-3 rounded-2xl rounded-tl-none shadow-sm border border-purple-100 text-slate-800 leading-relaxed">
+          <p class="font-bold text-indigo-950 mb-1">வணக்கம்! 🙏 பிரதேச செயலகம் சண்டிலிப்பாய் AI உதவியாளர்.</p>
+          <p>நீங்கள் பதிவேட்டில் உள்ளிடப்பட்ட முறைப்பாடுகள் தொடர்பாக எதையும் கேட்கலாம்:</p>
+          <ul class="list-disc list-inside mt-1 text-purple-900 font-medium space-y-0.5">
+            <li>இந்த மாதத்தில் எத்தனை முறைப்பாடுகள் வந்துள்ளன?</li>
+            <li>எந்தப் பிரிவுக்கு அதிக முறைப்பாடுகள் வந்துள்ளன?</li>
+            <li>நிலுவையில் உள்ள / இடைக்கால பதில் வழங்கப்பட்ட முறைப்பாடுகள் எவை?</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chat Input Bar -->
+    <form onsubmit="handleAiChatSubmit(event)" class="p-3 bg-white border-t border-purple-100 flex items-center gap-2">
+      <input type="text" id="aiChatInput" placeholder="உங்கள் கேள்வியை இங்கே தட்டச்சு செய்யவும்..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-purple-50 border border-purple-200 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-purple-500" />
+      <button type="submit" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-700 to-purple-700 hover:from-indigo-800 hover:to-purple-800 text-white text-xs font-bold shadow transition">
+        <i class="fa-solid fa-paper-plane"></i>
+      </button>
+    </form>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- FIREBASE REAL-TIME SYNC MODULE (LIVE OFFICE MULTI-PC SYNC) -->
+  <!-- ========================================================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    window.cloudSyncBridge = {
+      enabled: false,
+      saveRecord: async () => {},
+      deleteRecord: async () => {},
+      seedInitial: async () => {}
+    };
+
+    async function initFirebaseRealtimeSync() {
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          updateSyncBadge('local');
+          return;
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'sandilipay-ds-complaints';
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // RULE 3: Auth BEFORE queries
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        onAuthStateChanged(auth, (user) => {
+          if (!user) return;
+          // RULE 1: Strict public shared path so all office PCs see live updates
+          const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'complaints');
+
+          window.cloudSyncBridge.enabled = true;
+          window.cloudSyncBridge.saveRecord = async (record) => {
+            if (!auth.currentUser) return;
+            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'complaints', record.id), record);
+          };
+          window.cloudSyncBridge.deleteRecord = async (id) => {
+            if (!auth.currentUser) return;
+            await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'complaints', id));
+          };
+          window.cloudSyncBridge.seedInitial = async (records) => {
+            if (!auth.currentUser) return;
+            for (const r of records) {
+              await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'complaints', r.id), r);
+            }
+          };
+
+          onSnapshot(colRef, (snapshot) => {
+            if (snapshot.empty) {
+              // Seed initial records once into shared Firestore if empty
+              window.cloudSyncBridge.seedInitial(window.getInitialSampleComplaints());
+            } else {
+              const liveList = [];
+              snapshot.forEach(docSnap => liveList.push(docSnap.data()));
+              liveList.sort((a, b) => (b.dateReceived || '').localeCompare(a.dateReceived || ''));
+              window.applyLiveCloudRecords(liveList);
+            }
+            updateSyncBadge('cloud');
+          }, (error) => {
+            console.error("Firestore sync error:", error);
+            updateSyncBadge('local');
+          });
+        });
+      } catch (err) {
+        console.warn("Running in standalone/Google Sheets sync mode:", err);
+        updateSyncBadge('local');
+      }
+    }
+
+    function updateSyncBadge(mode) {
+      const textEl = document.getElementById('syncStatusText');
+      const dotEl = document.getElementById('syncDot');
+      if (!textEl || !dotEl) return;
+      if (mode === 'cloud') {
+        textEl.textContent = "நேரடி முகில் ஒத்திசைவு (Live Cloud Sync)";
+        dotEl.className = "w-2 h-2 rounded-full bg-emerald-400 animate-ping";
+      } else {
+        const gsUrl = localStorage.getItem('vsw_ds_gs_url');
+        textEl.textContent = gsUrl ? "Google Sheets ஒத்திசைவு இணைக்கப்பட்டது" : "அலுவலக ஒத்திசைவு அமைப்பு (Sync Setup)";
+        dotEl.className = "w-2 h-2 rounded-full bg-amber-300";
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', initFirebaseRealtimeSync);
+  </script>
+
+  <!-- ========================================================= -->
+  <!-- MAIN APPLICATION LOGIC: TRILINGUAL, CHARTS, PDF & AI      -->
+  <!-- ========================================================= -->
+  <script>
+    // 1. TRILINGUAL UI DICTIONARY
+    const I18N = {
+      ta: {
+        govHeader: "இலங்கை சனநாயக சோசலிசக் குடியரசு | Sri Lanka",
+        mainTitle: "பிரதேச செயலகம் - வலிகாமம் தென்மேற்கு (சண்டிலிப்பாய்)",
+        subTitle: "பொதுமக்கள் முறைப்பாட்டுப் பதிவேடு மற்றும் கண்காணிப்புத் தொகுதி | Divisional Secretariat - Sandilipay",
+        syncConnecting: "நேரடி ஒத்திசைவு (Live Sync)...",
+        btnCloudSync: "பகிர்வு & ஒத்திசைவு",
+        btnNewComplaint: "புதிய முறைப்பாடு",
+        navDashboard: "கண்காணிப்புப் பலகை & பகுப்பாய்வு",
+        navEntry: "முறைப்பாடு பதிவு / திருத்தம்",
+        navRegister: "முறைப்பாட்டுப் பதிவேடு (Excel / Print)",
+        navPerformance: "கிளை ரீதியான செயற்றிறன் & PDF அறிக்கை",
+        navBranches: "பிரிவுகள் & தள வரைபடம்",
+        filterMonth: "மாதம்:",
+        allMonths: "அனைத்து மாதங்களும் (All Months)",
+        filterBranch: "பிரிவு:",
+        allBranches: "அனைத்து பிரிவுகளும் (All Branches)",
+        btnBranchPdf: "கிளை அறிக்கை (PDF)",
+        btnExportExcel: "Excel பதிவிறக்கம்",
+        btnPrint: "அச்சிடு (Print)",
+        btnShare: "பகிர் (Share)",
+        kpiTotal: "மொத்த முறைப்பாடுகள்",
+        kpiPending: "நிலுவையில் உள்ளவை",
+        kpiInterim: "இடைக்கால பதில்",
+        kpiResolved: "இறுதிப் பதில் / தீர்வு",
+        kpiSatisfaction: "திருப்தி விகிதம்",
+        chartMonthlyTitle: "மாதாந்த முறைப்பாடுகள் பகுப்பாய்வு (Monthly Trend)",
+        chartMonthlySub: "மாதம் வாரியாக பெறப்பட்ட மற்றும் தீர்க்கப்பட்ட முறைப்பாடுகளின் எண்ணிக்கை",
+        chartStatusTitle: "தீர்வு நிலை சதவீதம் (%)",
+        chartStatusSub: "நிலுவை, இடைக்கால மற்றும் இறுதிப் பதில் விகிதம்",
+        chartBranchTitle: "பிரிவு வாரியான முறைப்பாடுகள் (Branch-wise Distribution)",
+        chartBranchSub: "அதிக முறைப்பாடுகள் வரும் பிரிவுகளை அடையாளம் காணல்",
+        btnViewBranchPerf: "கிளை செயற்றிறன் பார்வை →",
+        aiInsightTitle: "AI சேவை மேம்பாட்டுப் பரிந்துரை",
+        aiInsightSub: "கிளையை அழுத்தி PDF அறிக்கை பெறலாம்",
+        btnAskAiInsight: "AI உதவியாளரிடம் விரிவாகக் கேட்கவும்",
+        formHeaderNew: "புதிய பொதுமக்கள் முறைப்பாடு பதிவு செய்தல்",
+        formSubHeader: "பெறப்பட்ட ஆவணம், மூலத் திகதி, சாராம்சம், ஒப்படைக்கப்பட்ட பிரிவு மற்றும் இடைக்கால / இறுதிப் பதில்களை உள்ளிடவும்.",
+        btnClearForm: "படிவத்தைத் துடை",
+        secReceipt: "1. ஆவணம் பெறப்பட்ட விபரம் (Receipt & Source Details)",
+        lblRefNo: "பதிவு இலக்கம் (Ref No) *",
+        lblDateReceived: "பெறப்பட்ட திகதி (Date Received) *",
+        lblReceivedFrom: "எங்கிருந்து / யாரிடமிருந்து வந்தது *",
+        lblSourceDate: "கடித / மூலத் திகதி (Source Date)",
+        lblChannel: "பெறப்பட்ட வழிமுறை (Channel)",
+        lblComplainantPhone: "முறைப்பாட்டாளர் தொலைபேசி",
+        lblGNDivision: "கிராம அலுவலர் பிரிவு (GN Division J/129–J/156)",
+        secAssignment: "2. முறைப்பாட்டுச் சாராம்சம் & பிரிவுக்கு ஒப்படைத்தல்",
+        lblSummary: "முறைப்பாட்டின் சாராம்சம் (Complaint Summary) *",
+        lblAssignBranch: "ஒப்படைக்கப்படும் பிரிவு (Branch & Room No) *",
+        lblCharterService: "தொடர்புடைய குடிமக்கள் சாசன சேவை",
+        lblHandoverDate: "பிரிவுக்கு கையளித்த திகதி",
+        secReplies: "3. இடைக்காலப் பதில் & இறுதிப் பதில் விபரங்கள்",
+        lblInterimStatus: "இடைக்கால பதில் வழங்கப்பட்டதா?",
+        lblInterimDate: "இடைக்கால பதில் திகதி",
+        lblInterimNote: "இடைக்கால பதில் சுருக்கம்",
+        lblFinalStatus: "இறுதிப் பதில் நிலை (Final Status) *",
+        lblFinalDate: "இறுதிப் பதில் திகதி",
+        lblSatisfaction: "பொதுமக்கள் திருப்தி நிலை",
+        lblFinalReplySummary: "இறுதிப் பதில் விபரம்",
+        btnCancel: "ரத்து செய்",
+        btnSaveRecord: "பதிவேட்டில் சேமிக்கவும்",
+        regTitle: "பொதுமக்கள் முறைப்பாட்டுப் பதிவேடு (Master Complaint Register)",
+        regSub: "வடிகட்டி (Filter), உரிய கிளையின் பதிலைப் பதிவேற்றி, Excel ஆகப் பதிவிறக்கம் செய்யவும் அல்லது அச்சிடவும்.",
+        perfTitle: "கிளை ரீதியான செயற்றிறன் மதிப்பீடு & அச்சு அறிக்கை (Branch Performance & PDF Report)",
+        perfSub: "ஒவ்வொரு கிளையினதும் தீர்வு விகிதம், சராசரி பதில் நாட்கள் மற்றும் நிலுவை விபரங்களைப் பார்வையிட்டு A4 PDF அறிக்கையாகப் பெறலாம்.",
+        btnFullOfficePdf: "முழு அலுவலக அறிக்கை (PDF)",
+        mascotBubble: "AI உதவியாளர்! கேளுங்கள்",
+        mascotSub: "முறைப்பாடுகள் பற்றி அறிய..."
+      },
+      en: {
+        govHeader: "Democratic Socialist Republic of Sri Lanka",
+        mainTitle: "Divisional Secretariat - Valikamam South West (Sandilipay)",
+        subTitle: "Public Complaint Register & Monitoring Dashboard | பிரதேச செயலகம் சண்டிலிப்பாய்",
+        syncConnecting: "Live Cloud Sync...",
+        btnCloudSync: "Share & Sync",
+        btnNewComplaint: "New Complaint",
+        navDashboard: "Monitoring Board & Analytics",
+        navEntry: "Enter / Update Complaint",
+        navRegister: "Complaint Register (Excel / Print)",
+        navPerformance: "Branch Performance & PDF Report",
+        navBranches: "Branches & Floor Plan",
+        filterMonth: "Month:",
+        allMonths: "All Months",
+        filterBranch: "Branch:",
+        allBranches: "All Branches",
+        btnBranchPdf: "Branch Report (PDF)",
+        btnExportExcel: "Export Excel",
+        btnPrint: "Print Report",
+        btnShare: "Share Summary",
+        kpiTotal: "Total Complaints",
+        kpiPending: "Pending / Action",
+        kpiInterim: "Interim Replied",
+        kpiResolved: "Final Resolved",
+        kpiSatisfaction: "Satisfaction Rate",
+        chartMonthlyTitle: "Monthly Complaint Volume Analysis",
+        chartMonthlySub: "Monthly complaints received vs. resolved over time",
+        chartStatusTitle: "Resolution Status (%)",
+        chartStatusSub: "Breakdown of Pending, Interim & Final Replied",
+        chartBranchTitle: "Branch-wise Complaint Distribution",
+        chartBranchSub: "Identify high-complaint branches for service improvement",
+        btnViewBranchPerf: "Branch Performance →",
+        aiInsightTitle: "AI Service Improvement Insight",
+        aiInsightSub: "Click any branch for printable PDF report",
+        btnAskAiInsight: "Ask AI Assistant for Full Analysis",
+        formHeaderNew: "Register New Public Complaint",
+        formSubHeader: "Enter received document details, source date, summary, assigned branch, and interim/final responses.",
+        btnClearForm: "Clear Form",
+        secReceipt: "1. Receipt & Source Details",
+        lblRefNo: "Reference No *",
+        lblDateReceived: "Date Received *",
+        lblReceivedFrom: "Received From (Citizen / Institution) *",
+        lblSourceDate: "Source Document Date",
+        lblChannel: "Submission Channel",
+        lblComplainantPhone: "Contact Number",
+        lblGNDivision: "GN Division (J/129–J/156)",
+        secAssignment: "2. Complaint Summary & Branch Handover",
+        lblSummary: "Summary of Complaint *",
+        lblAssignBranch: "Assigned Branch (Room No) *",
+        lblCharterService: "Related Citizen Charter Service",
+        lblHandoverDate: "Date Handed Over to Branch",
+        secReplies: "3. Interim & Final Reply Tracking",
+        lblInterimStatus: "Interim Reply Sent?",
+        lblInterimDate: "Interim Reply Date",
+        lblInterimNote: "Interim Reply Details",
+        lblFinalStatus: "Final Reply Status *",
+        lblFinalDate: "Final Reply Date",
+        lblSatisfaction: "Citizen Satisfaction Feedback",
+        lblFinalReplySummary: "Final Reply Summary",
+        btnCancel: "Cancel",
+        btnSaveRecord: "Save to Register",
+        regTitle: "Master Public Complaint Register",
+        regSub: "Filter, update branch replies, export to Excel, or print official register.",
+        perfTitle: "Branch Performance Evaluation & Printable PDF Report",
+        perfSub: "Monitor resolution rates, response times, and generate clean A4 printable PDF reports per branch.",
+        btnFullOfficePdf: "Full Office Report (PDF)",
+        mascotBubble: "AI Assistant! Ask Me",
+        mascotSub: "Query live complaint stats..."
+      },
+      si: {
+        govHeader: "ශ්‍රී ලංකා ප්‍රජාතාන්ත්‍රික සමාජවාදී ජනරජය | Sri Lanka",
+        mainTitle: "ප්‍රාදේශීය ලේකම් කාර්යාලය - වලිකාමම් නිරිත (සන්ඩිලිප්පායි)",
+        subTitle: "මහජන පැමිණිලි ලේඛනය සහ නිරීක්ෂණ පද්ධතිය | Divisional Secretariat - Sandilipay",
+        syncConnecting: "සජීවී සමමුහුර්තකරණය...",
+        btnCloudSync: "බෙදාගැනීම & Sync",
+        btnNewComplaint: "නව පැමිණිල්ලක්",
+        navDashboard: "නිරීක්ෂණ පුවරුව සහ විශ්ලේෂණය",
+        navEntry: "පැමිණිලි ඇතුළත් කිරීම",
+        navRegister: "පැමිණිලි ලේඛනය (Excel / Print)",
+        navPerformance: "අංශ කාර්ය සාධනය & PDF වාර්තාව",
+        navBranches: "අංශ සහ සැලැස්ම",
+        filterMonth: "මාසය:",
+        allMonths: "සියලුම මාස (All Months)",
+        filterBranch: "අංශය:",
+        allBranches: "සියලුම අංශ (All Branches)",
+        btnBranchPdf: "අංශ වාර්තාව (PDF)",
+        btnExportExcel: "Excel බාගන්න",
+        btnPrint: "මුද්‍රණය (Print)",
+        btnShare: "බෙදාගන්න (Share)",
+        kpiTotal: "මුළු පැමිණිලි",
+        kpiPending: "විසඳීමට ඇති",
+        kpiInterim: "අතුරු පිළිතුරු",
+        kpiResolved: "අවසන් පිළිතුරු",
+        kpiSatisfaction: "තෘප්තිමත්භාවය",
+        chartMonthlyTitle: "මාසික පැමිණිලි විශ්ලේෂණය (Monthly Trend)",
+        chartMonthlySub: "මාසිකව ලැබුණු සහ විසඳන ලද පැමිණිලි සංඛ්‍යාව",
+        chartStatusTitle: "විසඳුම් ප්‍රතිශතය (%)",
+        chartStatusSub: "පොරොත්තු, අතුරු සහ අවසන් පිළිතුරු අනුපාතය",
+        chartBranchTitle: "අංශ අනුව පැමිණිලි ව්‍යාප්තිය",
+        chartBranchSub: "වැඩිපුර පැමිණිලි ලැබෙන අංශ හඳුනා ගැනීම",
+        btnViewBranchPerf: "අංශ කාර්ය සාධනය →",
+        aiInsightTitle: "AI සේවා වැඩිදියුණු කිරීමේ උපදෙස්",
+        aiInsightSub: "PDF වාර්තාව සඳහා අංශය තෝරන්න",
+        btnAskAiInsight: "AI සහායකගෙන් විමසන්න",
+        formHeaderNew: "නව මහජන පැමිණිල්ලක් ලියාපදිංචි කිරීම",
+        formSubHeader: "ලැබුණු ලේඛනය, දිනය, සාරාංශය, අදාළ අංශය සහ පිළිතුරු ඇතුළත් කරන්න.",
+        btnClearForm: "පෝරමය හිස් කරන්න",
+        secReceipt: "1. ලේඛනය ලැබුණු විස්තර (Receipt Details)",
+        lblRefNo: "ලියාපදිංචි අංකය *",
+        lblDateReceived: "ලැබුණු දිනය *",
+        lblReceivedFrom: "ලැබුණු ස්ථානය / පුද්ගලයා *",
+        lblSourceDate: "ලිපියේ දිනය",
+        lblChannel: "ලැබුණු මාධ්‍යය",
+        lblComplainantPhone: "දුරකථන අංකය",
+        lblGNDivision: "ග්‍රාම නිලධාරී වසම",
+        secAssignment: "2. පැමිණිල්ලේ සාරාංශය සහ අංශයට භාරදීම",
+        lblSummary: "පැමිණිල්ලේ සාරාංශය *",
+        lblAssignBranch: "භාරදෙන අංශය (Room No) *",
+        lblCharterService: "පුරවැසි ප්‍රඥප්ති සේවාව",
+        lblHandoverDate: "අංශයට භාරදුන් දිනය",
+        secReplies: "3. අතුරු සහ අවසන් පිළිතුරු විස්තර",
+        lblInterimStatus: "අතුරු පිළිතුරක් යවා තිබේද?",
+        lblInterimDate: "අතුරු පිළිතුරු දිනය",
+        lblInterimNote: "අතුරු පිළිතුරු සාරාංශය",
+        lblFinalStatus: "අවසන් පිළිතුරු තත්ත්වය *",
+        lblFinalDate: "අවසන් පිළිතුරු දිනය",
+        lblSatisfaction: "මහජන තෘප්තිමත්භාවය",
+        lblFinalReplySummary: "අවසන් පිළිතුරු විස්තරය",
+        btnCancel: "අවලංගු කරන්න",
+        btnSaveRecord: "ලේඛනයට සුරකින්න",
+        regTitle: "ප්‍රධාන මහජන පැමිණිලි ලේඛනය",
+        regSub: "පෙරහන් කරන්න, අංශ පිළිතුරු යාවත්කාලීන කරන්න, Excel හෝ මුද්‍රණය ලබා ගන්න.",
+        perfTitle: "අංශ කාර්ය සාධනය සහ A4 PDF වාර්තාව (Branch Performance Report)",
+        perfSub: "එක් එක් අංශයේ විසඳුම් ප්‍රතිශතය සහ සම්පූර්ණ පැමිණිලි වාර්තාව A4 PDF ලෙස මුද්‍රණය කරන්න.",
+        btnFullOfficePdf: "සම්පූර්ණ කාර්යාල වාර්තාව (PDF)",
+        mascotBubble: "AI සහායක! විමසන්න",
+        mascotSub: "පැමිණිලි දත්ත විමසීමට..."
+      }
+    };
+
+    let currentLang = 'ta';
+
+    // 2. COMPLETE OFFICE LAYOUT & CITIZEN CHARTER BRANCHES
+    const INITIAL_BRANCHES = [
+      { room: "1", floor: "Ground", id: "DS", ta: "பிரதேச செயலாளர்", en: "Divisional Secretary", si: "ප්‍රාදේශීය ලේකම්", charter: false, services: ["பொது நிர்வாக மேற்பார்வை", "மேல்முறையீடுகள் விசாரணை"] },
+      { room: "2", floor: "Ground", id: "ADS", ta: "உதவிப் பிரதேச செயலாளர்", en: "Assistant Divisional Secretary", si: "සහකාර ප්‍රාදේශීය ලේකම්", charter: false, services: ["முறைப்பாடுகள் விசாரணை & தீர்வு", "அலுவலக ஒருங்கிணைப்பு"] },
+      { room: "3", floor: "Ground", id: "AO", ta: "நிர்வாக உத்தியோகத்தர்", en: "Administrative Officer", si: "පරිපාලන නිලධාරී", charter: true, services: ["அலுவலக நிர்வாகம்", "ஆவணங்கள் பரிசீலனை"] },
+      { room: "4", floor: "Ground", id: "EB", ta: "தாபனக் கிளை", en: "Establishment Branch", si: "ආයතන අංශය", charter: true, services: ["வருமானச் சான்றிதழ் வழங்குதல் (30 நிமிடம்)", "பெறுமதிச் சான்றிதழ் வழங்குதல் (30 நிமிடம்)"] },
+      { room: "5", floor: "Ground", id: "PENSION", ta: "ஓய்வூதியக் கிளை", en: "Pension Branch", si: "විශ්‍රාම වැටුප් අංශය", charter: true, services: ["ஓய்வூதிய விபரப்பட்டியல் வழங்குதல்", "புகையிரத ஆணைச்சீட்டு வழங்கல்", "ஓய்வூதிய அடையாள அட்டை வழங்குதல்", "விதவைகள் / அனாதைகள் ஓய்வூதியம் (PD 04)", "ஊனமுற்றோர் ஓய்வூதியம் (Health 307)"] },
+      { room: "6", floor: "Ground", id: "ACCT_HEAD", ta: "கணக்காளர்", en: "Accountant", si: "ගණකාධිකාරී", charter: false, services: ["நிதி கட்டுப்பாடு", "கொடுப்பனவு அங்கீகாரம்"] },
+      { room: "8", floor: "Ground", id: "MINI_CONF", ta: "சிறு மாநாட்டு மண்டபம்", en: "Mini Conference Hall", si: "කුඩා සම්මන්ත්‍රණ ශාලාව", charter: false, services: [] },
+      { room: "9", floor: "Ground", id: "MEDIA", ta: "ஊடகக் கிளை", en: "Media Branch", si: "මාධ්‍ය අංශය", charter: false, services: ["பொதுமக்கள் அறிவித்தல்கள்", "ஊடக ஒருங்கிணைப்பு"] },
+      { room: "10", floor: "Ground", id: "CASHIER", ta: "காசாளர்", en: "Cashier", si: "මුදල් අයකැමි", charter: false, services: ["பற்றுச்சீட்டு வழங்குதல் (பொது 172)", "கட்டணங்கள் அறவீடு"] },
+      { room: "11", floor: "Ground", id: "MOTOR", ta: "மோட்டார் போக்குவரத்துக் கிளை", en: "Motor Traffic Branch", si: "මෝටර් රථ ප්‍රවාහන අංශය", charter: true, services: ["வாகன வரி அனுமதிப் பத்திரம் வழங்கல் (10 நிமிடம்)"] },
+      { room: "12", floor: "Ground", id: "ACCOUNT", ta: "நிதிக் கிளை", en: "Accounts / Finance Branch", si: "ගිණුම් අංශය", charter: true, services: ["வியாபாரப் பெயர்ப்பதிவுச் சான்றிதழ் வழங்குதல் (05 நாட்கள்)", "வியாபாரப் பெயர்ப்பதிவில் மாற்றம் / இரத்து", "அடகு நிலைய அனுமதி", "மதுபான / கள்ளு தவறணை அனுமதி புதுப்பித்தல்"] },
+      { room: "14", floor: "Ground", id: "ICT", ta: "தகவல் & தொடர்பாடல் தொழில்நுட்ப கிளை", en: "ICT Branch", si: "තොරතුරු හා සන්නිවේදන තාක්ෂණ අංශය", charter: false, services: ["இணையத்தள & டிஜிட்டல் சேவைகள்", "தரவு முகாமைத்துவம்"] },
+      { room: "16", floor: "Ground", id: "PRO", ta: "பொதுமக்கள் தொடர்பாடல் உத்தியோகத்தர்", en: "Public Relation Officer", si: "මහජන සම්බන්ධතා නිලධාරී", charter: false, services: ["பொதுமக்கள் வழிகாட்டல்", "முறைப்பாடுகள் வரவேற்பு"] },
+      { room: "17", floor: "Ground", id: "ADMIN_GN", ta: "நிர்வாகக் கிராம அலுவலர் கிளை", en: "Administration & GN Branch", si: "පරිපාලන ග්‍රාම නිලධාරී අංශය", charter: true, services: ["கிராம அலுவலர் ஆவணங்கள் மேலோப்பம் (07 நிமிடம்)", "மண், கிரவல் கொண்டு செல்லல் வழி அனுமதி", "மரம் / பனைமரம் தறித்தலுக்கான அனுமதி", "மரம் & வீட்டுத் தளபாடம் கொண்டு செல்லல் அனுமதி", "கால்நடைகள் கொண்டு செல்லல் வழி அனுமதி", "புதிய / பிரதி குடும்ப அட்டை வழங்குதல் (15 நிமிடம்)", "தனியார் மரக்காலை பதிவு சிபார்சு"] },
+      { room: "18", floor: "Ground", id: "WELFARE", ta: "நலன்புரி நன்மைகள் கிளை", en: "Welfare Benefits Branch", si: "සුබසාධන ප්‍රතිලාභ අංශය", charter: true, services: ["அஸ்வெசும நலன்புரி நன்மைகள்", "பயனாளிகள் விபரத் திருத்தம்"] },
+      { room: "19", floor: "Ground", id: "PRODUCTIVITY", ta: "உற்பத்தித்திறன் கிளை", en: "Productivity Branch", si: "ඵලදායිතා අංශය", charter: false, services: ["5S & தர முகாமைத்துவம்"] },
+      { room: "20", floor: "Ground", id: "LAND", ta: "காணிக் கிளை", en: "Land Branch", si: "ඉඩම් අංශය", charter: true, services: ["அனுமதிப்பத்திர அடுத்துரிமை மாற்றம் (30 நாட்கள்)", "அனுமதிப்பத்திர உபபிரிவிடல்", "அளிப்பு தயாரித்தல் (ஹிமிகம - 90 நாட்கள்)", "அளிப்பு உரிமை மாற்றம் / உபபிரிவிடல்", "குத்தகைக்கு காணி வழங்கல் (180 நாட்கள்)", "அரச திணைக்களங்களுக்கு காணி கையளித்தல்"] },
+      { room: "21", floor: "Ground", id: "SSO", ta: "சமூக சேவைக் கிளை", en: "Social Service Branch", si: "සමාජ සේවා අංශය", charter: true, services: ["பொதுசன மாதாந்த உதவிக் கொடுப்பனவு (30 நாட்கள்)", "காசநோய், புற்றுநோய், சிறுநீரகநோய் கொடுப்பனவு", "தற்செயல் நிவாரணக் கொடுப்பனவு (07 நாட்கள்)", "மாற்றுவலுவுடையோர் உபகரணம் & கொடுப்பனவு", "முதியோர் அடையாள அட்டை (03 நாட்கள்) & கொடுப்பனவு", "ஜனாதிபதி நிதிய மருத்துவ & கல்வி உதவி"] },
+      { room: "22", floor: "Ground", id: "NIC", ta: "தேசிய ஆட்பதிவுக் கிளை", en: "NIC Branch (National Identity Card)", si: "ජාතික හැඳුනුම්පත් අංශය", charter: true, services: ["ஒரு நாள் சேவையில் NIC விண்ணப்பம் சிபாரிசு (20 நிமிடம்)", "சாதாரண சேவையில் NIC விண்ணப்பம் சிபாரிசு (03 நாட்கள்)"] },
+      { room: "23", floor: "Ground", id: "HRDA", ta: "திறன் அபிவிருத்தி கிளை", en: "Skill Development Branch (HRDA)", si: "නිපුණතා සංවර්ධන අංශය", charter: true, services: ["தொழில் தேடுநர்கள் & வழங்குநர்கள் பதிவு", "தொழிற்பயிற்சி நெறிக்கு மாணவர்களை இணைத்தல்", "RPL முறையினூடாக NVQ சான்றிதழ் வழங்குதல்"] },
+      { room: "35", floor: "Ground", id: "ADR", ta: "மேலதிக மாவட்ட பதிவாளர் அலுவலகம்", en: "Additional District Registrar Office", si: "අතිරේක දිස්ත්‍රික් රෙජිස්ට්‍රාර් කාර්යාලය", charter: true, services: ["பிறப்பு, இறப்பு, விவாகச் சான்றிதழ் பிரதிகள் (15 நிமிடம்)", "காலங் கடந்த பிறப்பு / இறப்பு பதிவு (01 மாதம்)", "பெயர் மாற்றம் & சான்றிதழ் திருத்தம்", "தேவாலய திருமணப்பதிவு", "காணாமல் போனோருக்கான சான்றிதழ் பதிவு"] },
+      { room: "25", floor: "Upper", id: "MAIN_CONF", ta: "பிரதான மாநாட்டு மண்டபம்", en: "Main Conference Hall", si: "ප්‍රධාන සම්මන්ත්‍රණ ශාලාව", charter: false, services: [] },
+      { room: "26", floor: "Upper", id: "PLANNING", ta: "திட்டமிடல் கிளை", en: "Planning Branch", si: "සැලසුම් අංශය", charter: true, services: ["கடும் பாதிப்புற்றோருக்கான கொடுப்பனவு (இறப்பு / காயம்)", "சொத்து அழிவுக்கான நட்டஈடு வழங்கல்", "கரையோர திணைக்கள கட்டட அனுமதி (14 நாட்கள்)", "வீட்டுத்திட்டம், மலசலகூடம் & வாழ்வாதார உதவி"] },
+      { room: "27", floor: "Upper", id: "DDP", ta: "பிரதித் திட்டமிடல் பணிப்பாளர்", en: "Deputy Director of Planning", si: "නියෝජ්‍ය සැලසුම් අධ්‍යක්ෂ", charter: false, services: ["அபிவிருத்தித் திட்ட மேற்பார்வை"] },
+      { room: "28", floor: "Upper", id: "AGRI", ta: "விவசாய கிளை", en: "Agricultural Branch", si: "කෘෂිකර්ම අංශය", charter: false, services: ["விவசாய அபிவிருத்தி சேவைகள்"] },
+      { room: "28A", floor: "Upper", id: "IND", ta: "தொழிற்றுறை கிளை", en: "Industrial Branch", si: "කර්මාන්ත අංශය", charter: false, services: ["சிறு கைத்தொழில் மேம்பாடு"] },
+      { room: "29", floor: "Upper", id: "AUDIT", ta: "உள்ளக கணக்காய்வு கிளை", en: "Internal Audit Branch", si: "අභ්‍යන්තර විගණන අංශය", charter: false, services: ["உள்ளக கணக்காய்வு"] },
+      { room: "30", floor: "Upper", id: "CULTURAL", ta: "கலாசார கிளை", en: "Cultural Branch", si: "සංස්කෘතික අංශය", charter: true, services: ["புதிய கலை மன்றங்கள் பதிவு (30 நாட்கள்)", "இந்து ஆலயங்கள் & நிறுவனங்கள் பதிவு", "அறநெறிப் பாடசாலை பதிவு & குருமார் அடையாள அட்டை", "கலைஞர் விருது, கலாபூஷண விருது & நலிவுற்ற கலைஞர் ஓய்வூதியம்", "கிறிஸ்தவ ஆலயங்கள் & மறைப்பாடசாலை பதிவு"] },
+      { room: "31", floor: "Upper", id: "RDO", ta: "கிராம அபிவிருத்திக் கிளை", en: "Rural Development Branch", si: "ග්‍රාමීය සංවර්ධන අංශය", charter: true, services: ["கிராம & மாதர் அபிவிருத்தி சங்கங்கள் பதிவு (01 மாதம்)", "சங்க வங்கிக் கணக்கிலிருந்து நிதி விடுவித்தல் (01 நாள்)", "ஒப்பந்த வேலைகள் அனுமதி & கடன் வழங்கல்"] },
+      { room: "32", floor: "Upper", id: "FOREIGN", ta: "வெளிநாட்டு வேலைவாய்ப்பு கிளை", en: "Foreign Employment Branch", si: "විදේශ රැකියා අංශය", charter: true, services: ["மத்தியகிழக்கு செல்லும் பெண்களுக்கான அனுமதி (07 நாட்கள்)", "வெளிநாட்டு வேலைவாய்ப்பு பணியக புலமைப்பரிசில்", "சுயதொழில் & பாடசாலை உபகரணம் பெற்றுக்கொடுத்தல்"] },
+      { room: "33", floor: "Upper", id: "WOMAN_CHILD", ta: "சிறுவர் மற்றும் பெண்கள் கிளை", en: "Child & Women Branch", si: "ළමා හා කාන්තා අංශය", charter: true, services: ["இரட்டைப்பிள்ளை & மருத்துவ உதவிக் கொடுப்பனவு", "சிறுவர் கழகங்கள் & மகளிர் விவகாரக் குழுக்கள் பதிவு", "கெப்பக்கறு டெகுறு & அர்த்த பெற்றோரை இழந்த சிறுவர் கொடுப்பனவு", "கர்ப்பிணித் தாய்மார் போசாக்குப் பொதி & குரு அபிமானி கொடுப்பனவு", "வன்முறைக்குட்பட்ட பெண்கள் பாதுகாப்பு இல்ல இணைப்பு"] },
+      { room: "34", floor: "Upper", id: "SAMURDHI", ta: "சமுர்த்தி கிளை", en: "Samurdhi Branch", si: "සමෘද්ධි අංශය", charter: true, services: ["சிப்தோர புலமைப்பரிசில் சிபார்சு (01 நாள்)", "கட்டாய சேமிப்புப் பணம் விடுவிப்பு அனுமதி (01 நாள்)"] }
+    ];
+
+    let branches = INITIAL_BRANCHES;
+
+    // 3. SAMPLE REALISTIC COMPLAINT RECORDS FOR SANDILIPAY DS
+    const SAMPLE_COMPLAINTS = [
+      {
+        id: "CMP-101",
+        refNo: "DS/VSW/CMP/2026/001",
+        dateReceived: "2026-09-04",
+        receivedFrom: "திரு. க. நடராஜா (சண்டிலிப்பாய் மேற்கு)",
+        sourceDate: "2026-09-02",
+        channel: "நேரில் (In-Person)",
+        phone: "0774123890",
+        gnDivision: "J/137 சண்டிலிப்பாய் மேற்கு",
+        summary: "காணி அனுமதிப்பத்திர அடுத்துரிமை மாற்றம் தொடர்பான விண்ணப்பம் சமர்ப்பித்து 45 நாட்களாகியும் முடிவு கிடைக்கவில்லை.",
+        branchId: "LAND",
+        charterService: "அனுமதிப்பத்திர அடுத்துரிமை மாற்றம் (30 நாட்கள்)",
+        handoverDate: "2026-09-04",
+        interimStatus: "Yes",
+        interimDate: "2026-09-08",
+        interimNote: "காணி உத்தியோகத்தரினால் களப் பரிசோதனை திகதி அறிவிக்கப்பட்டது.",
+        status: "Resolved",
+        finalDate: "2026-09-18",
+        finalReply: "களப் பரிசோதனை பூர்த்தி செய்யப்பட்டு அடுத்துரிமை மாற்ற ஆவணம் மாகாண காணி ஆணையாளருக்கு அனுப்பப்பட்டு உறுதிப்படுத்தப்பட்டது.",
+        satisfaction: "Satisfied"
+      },
+      {
+        id: "CMP-102",
+        refNo: "DS/VSW/CMP/2026/002",
+        dateReceived: "2026-09-15",
+        receivedFrom: "திருமதி. ச. கமலாதேவி (மானிப்பாய் வீதி)",
+        sourceDate: "2026-09-14",
+        channel: "தபால் (Post)",
+        phone: "0768899123",
+        gnDivision: "J/140 சுதுமலை வடக்கு",
+        summary: "முதியோர் கொடுப்பனவு (70 வயதுக்கு மேற்பட்டோர்) பட்டியலில் பெயர் உள்வாங்கப்படாமை தொடர்பான முறைப்பாடு.",
+        branchId: "SSO",
+        charterService: "முதியோர் அடையாள அட்டை (03 நாட்கள்) & கொடுப்பனவு",
+        handoverDate: "2026-09-16",
+        interimStatus: "Yes",
+        interimDate: "2026-09-20",
+        interimNote: "வருமான அறிக்கை கிராம அலுவலரிடம் கோரப்பட்டுள்ளது.",
+        status: "Resolved",
+        finalDate: "2026-09-28",
+        finalReply: "தகுதி உறுதிப்படுத்தப்பட்டு ஒக்டோபர் மாத கொடுப்பனவுப் பட்டியலில் பெயர் இணைக்கப்பட்டுள்ளது.",
+        satisfaction: "Satisfied"
+      },
+      {
+        id: "CMP-103",
+        refNo: "DS/VSW/CMP/2026/003",
+        dateReceived: "2026-10-06",
+        receivedFrom: "மாவட்ட செயலகம் ஊடாக (திரு. அ. சுரேஷ்)",
+        sourceDate: "2026-10-01",
+        channel: "மாவட்ட செயலகம் / அமைச்சு (District/Ministry)",
+        phone: "0775544332",
+        gnDivision: "J/135 பண்டத்தரிப்பு",
+        summary: "காலங்கடந்த பிறப்புச் சான்றிதழ் பதிவு செய்வதில் ஏற்படும் தாமதம் மற்றும் மேலதிக ஆவணக் கோரிக்கை தொடர்பானது.",
+        branchId: "ADR",
+        charterService: "காலங் கடந்த பிறப்பு / இறப்பு பதிவு (01 மாதம்)",
+        handoverDate: "2026-10-07",
+        interimStatus: "Yes",
+        interimDate: "2026-10-12",
+        interimNote: "வைத்தியசாலை அறிக்கை சரிபார்க்கப்பட்டு மேலதிக மாவட்ட பதிவாளரின் விசாரணைக்கு இடப்பட்டுள்ளது.",
+        status: "Resolved",
+        finalDate: "2026-10-25",
+        finalReply: "விசாரணை நிறைவடைந்து பிறப்புப் பதிவு கட்டளை வழங்கப்பட்டு சான்றிதழ் பிரதி விநியோகிக்கப்பட்டது.",
+        satisfaction: "Satisfied"
+      },
+      {
+        id: "CMP-104",
+        refNo: "DS/VSW/CMP/2026/004",
+        dateReceived: "2026-10-19",
+        receivedFrom: "திரு. பா. விவேகானந்தன் (நவாலி)",
+        sourceDate: "2026-10-18",
+        channel: "நேரில் (In-Person)",
+        phone: "0759988776",
+        gnDivision: "J/142 நவாலி தெற்கு",
+        summary: "பயனற்ற பனைமரம் தறிப்பதற்கான அனுமதிப்பத்திரம் வழங்குவதில் தாமதம்.",
+        branchId: "ADMIN_GN",
+        charterService: "மரம் / பனைமரம் தறித்தலுக்கான அனுமதி",
+        handoverDate: "2026-10-20",
+        interimStatus: "No",
+        interimDate: "",
+        interimNote: "",
+        status: "Resolved",
+        finalDate: "2026-10-29",
+        finalReply: "பனை அபிவிருத்திச் சபை உத்தியோகத்தரின் சிபார்சுடன் அனுமதிப்பத்திரம் வழங்கப்பட்டது.",
+        satisfaction: "Satisfied"
+      },
+      {
+        id: "CMP-105",
+        refNo: "DS/VSW/CMP/2026/005",
+        dateReceived: "2026-11-05",
+        receivedFrom: "திருமதி. த. யோகேஸ்வரி (சங்கானை)",
+        sourceDate: "2026-11-04",
+        channel: "இணையம் / மின்னஞ்சல் (Online/Email)",
+        phone: "0771122334",
+        gnDivision: "J/132 சங்கானை மத்தி",
+        summary: "அளிப்புக் காணி உபபிரிவிடல் வரைபட அங்கீகாரம் தொடர்பான தாமதம்.",
+        branchId: "LAND",
+        charterService: "அளிப்பு உரிமை மாற்றம் / உபபிரிவிடல்",
+        handoverDate: "2026-11-06",
+        interimStatus: "Yes",
+        interimDate: "2026-11-12",
+        interimNote: "நில அளவை திணைக்கள வரைபட அறிக்கை கோரப்பட்டுள்ளது.",
+        status: "In Progress",
+        finalDate: "",
+        finalReply: "",
+        satisfaction: "Pending"
+      },
+      {
+        id: "CMP-106",
+        refNo: "DS/VSW/CMP/2026/006",
+        dateReceived: "2026-11-18",
+        receivedFrom: "திரு. இ. குகதாசன் (வட்டுக்கோட்டை)",
+        sourceDate: "2026-11-17",
+        channel: "முறைப்பாட்டுப் பெட்டி (Complaint Box)",
+        phone: "0762233445",
+        gnDivision: "J/129 வட்டுக்கோட்டை கிழக்கு",
+        summary: "மாற்றுவலுவுடையோர் மாதாந்த கொடுப்பனவு வங்கிக் கணக்கில் வரவு வைக்கப்படாமை.",
+        branchId: "SSO",
+        charterService: "மாற்றுவலுவுடையோர் உபகரணம் & கொடுப்பனவு",
+        handoverDate: "2026-11-19",
+        interimStatus: "Yes",
+        interimDate: "2026-11-24",
+        interimNote: "வங்கிக் கணக்கு இலக்க மாற்றம் நிதிக்கிளையுடன் சரிபார்க்கப்படுகிறது.",
+        status: "Resolved",
+        finalDate: "2026-11-30",
+        finalReply: "வங்கி இலக்கம் திருத்தப்பட்டு நிலுவைக் கொடுப்பனவுடன் விடுவிக்கப்பட்டது.",
+        satisfaction: "Satisfied"
+      },
+      {
+        id: "CMP-107",
+        refNo: "DS/VSW/CMP/2026/007",
+        dateReceived: "2026-12-01",
+        receivedFrom: "திருமதி. ம. நிர்மலா (சண்டிலிப்பாய்)",
+        sourceDate: "2026-11-30",
+        channel: "நேரில் (In-Person)",
+        phone: "0778877665",
+        gnDivision: "J/138 சண்டிலிப்பாய் மத்தி",
+        summary: "அரச காணி எல்லைப் பிரச்சினை தொடர்பாக கள விசாரணை கோரல்.",
+        branchId: "LAND",
+        charterService: "குத்தகைக்கு காணி வழங்கல் (180 நாட்கள்)",
+        handoverDate: "2026-12-01",
+        interimStatus: "Yes",
+        interimDate: "2026-12-03",
+        interimNote: "டிசம்பர் 10 ஆம் திகதி கள அளவீட்டுக்கு அழைப்பு விடுக்கப்பட்டுள்ளது.",
+        status: "In Progress",
+        finalDate: "",
+        finalReply: "",
+        satisfaction: "Pending"
+      },
+      {
+        id: "CMP-108",
+        refNo: "DS/VSW/CMP/2026/008",
+        dateReceived: "2026-12-03",
+        receivedFrom: "திரு. செ. பிரபாகரன் (மானிப்பாய்)",
+        sourceDate: "2026-12-02",
+        channel: "தபால் (Post)",
+        phone: "0754433221",
+        gnDivision: "J/139 மானிப்பாய்",
+        summary: "சில சேவை கருமபீடங்களில் காலை நேர தாமதம் மற்றும் வழிகாட்டல் பலகை தொடர்பான ஆலோசனை & முறைப்பாடு.",
+        branchId: "AO",
+        charterService: "அலுவலக நிர்வாகம்",
+        handoverDate: "2026-12-03",
+        interimStatus: "No",
+        interimDate: "",
+        interimNote: "",
+        status: "Pending",
+        finalDate: "",
+        finalReply: "",
+        satisfaction: "Pending"
+      }
+    ];
+
+    window.getInitialSampleComplaints = () => JSON.parse(JSON.stringify(SAMPLE_COMPLAINTS));
+
+    let complaints = JSON.parse(localStorage.getItem('vsw_ds_complaints')) || JSON.parse(JSON.stringify(SAMPLE_COMPLAINTS));
+
+    // Live Cloud Callback from Firestore onSnapshot
+    window.applyLiveCloudRecords = (liveList) => {
+      complaints = liveList;
+      localStorage.setItem('vsw_ds_complaints', JSON.stringify(complaints));
+      populateMonthFilters();
+      refreshAllViews();
+      renderBranchPerformanceCards();
+      renderFloorPlanAndCharter();
+    };
+
+    // Chart instances
+    let monthlyChartInstance = null;
+    let statusChartInstance = null;
+    let branchChartInstance = null;
+
+    // 4. INITIALIZATION ON PAGE LOAD
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedEmblem = localStorage.getItem('vsw_ds_emblem');
+      if (savedEmblem) {
+        applyEmblemImage(savedEmblem);
+      } else {
+        applyEmblemImage('ds logo.jpg');
+      }
+
+      const savedGsUrl = localStorage.getItem('vsw_ds_gs_url');
+      if (savedGsUrl) {
+        document.getElementById('googleScriptUrlInput').value = savedGsUrl;
+        syncFromGoogleSheetNow(true);
+      }
+
+      const todayStr = new Date().toISOString().split('T')[0];
+      document.getElementById('fDateReceived').value = todayStr;
+      document.getElementById('fHandoverDate').value = todayStr;
+      generateNextRefNo();
+
+      populateBranchDropdowns();
+      populateMonthFilters();
+      refreshAllViews();
+      renderBranchPerformanceCards();
+      renderFloorPlanAndCharter();
+    });
+
+    // Save & Sync helper (Local + Firebase Cloud + Optional Google Sheets)
+    async function persistComplaintChange(record = null, deletedId = null) {
+      localStorage.setItem('vsw_ds_complaints', JSON.stringify(complaints));
+
+      if (window.cloudSyncBridge && window.cloudSyncBridge.enabled) {
+        if (deletedId) {
+          await window.cloudSyncBridge.deleteRecord(deletedId);
+        } else if (record) {
+          await window.cloudSyncBridge.saveRecord(record);
+        }
+      }
+
+      // Optional Google Apps Script Sheet Push
+      const gsUrl = localStorage.getItem('vsw_ds_gs_url');
+      if (gsUrl) {
+        try {
+          fetch(gsUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ records: complaints })
+          });
+        } catch (err) {
+          console.warn("Google Sheet background sync warning:", err);
+        }
+      }
+    }
+
+    function generateNextRefNo() {
+      const nextNum = String(complaints.length + 1).padStart(3, '0');
+      document.getElementById('fRefNo').value = `DS/VSW/CMP/2026/${nextNum}`;
+    }
+
+    // 5. EMBLEM UPLOAD HANDLER
+    document.getElementById('emblemUpload').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        localStorage.setItem('vsw_ds_emblem', evt.target.result);
+        applyEmblemImage(evt.target.result);
+        showToast("பிரதேச செயலக இலச்சினை வெற்றிகரமாக இணைக்கப்பட்டது!", "success");
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function applyEmblemImage(dataUrl) {
+      document.getElementById('defaultEmblemSvg').classList.add('hidden');
+      document.getElementById('emblemHint').classList.add('hidden');
+      const img = document.getElementById('customEmblemImg');
+      img.src = dataUrl;
+      img.classList.remove('hidden');
+    }
+
+    // 6. TRILINGUAL SWITCHER
+    function setLanguage(lang) {
+      currentLang = lang;
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.classList.remove('bg-white', 'text-indigo-900', 'shadow');
+        btn.classList.add('text-purple-200');
+      });
+      const activeBtn = document.getElementById(`lang-${lang}`);
+      activeBtn.classList.add('bg-white', 'text-indigo-900', 'shadow');
+      activeBtn.classList.remove('text-purple-200');
+
+      const dict = I18N[lang] || I18N.ta;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+
+      populateBranchDropdowns();
+      refreshAllViews();
+      renderBranchPerformanceCards();
+      renderFloorPlanAndCharter();
+    }
+
+    function getBranchDisplayName(branchObj) {
+      if (!branchObj) return "பிரிவு குறிப்பிடப்படவில்லை";
+      const label = currentLang === 'en' ? branchObj.en : (currentLang === 'si' ? branchObj.si : branchObj.ta);
+      return `Room ${branchObj.room} - ${label}`;
+    }
+
+    function getBranchById(id) {
+      return branches.find(b => b.id === id) || { room: "-", ta: id, en: id, si: id };
+    }
+
+    // 7. TAB NAVIGATION
+    function switchTab(tabName) {
+      ['dashboard', 'entry', 'register', 'performance', 'branches'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.add('hidden');
+        const btn = document.getElementById(`tab-${t}`);
+        btn.classList.remove('bg-white', 'text-indigo-900', 'shadow-md');
+        btn.classList.add('text-purple-100');
+      });
+
+      document.getElementById(`view-${tabName}`).classList.remove('hidden');
+      const activeTab = document.getElementById(`tab-${tabName}`);
+      activeTab.classList.add('bg-white', 'text-indigo-900', 'shadow-md');
+      activeTab.classList.remove('text-purple-100');
+
+      if (tabName === 'dashboard') {
+        refreshAllViews();
+      } else if (tabName === 'register') {
+        renderRegisterTable();
+      } else if (tabName === 'performance') {
+        renderBranchPerformanceCards();
+      } else if (tabName === 'branches') {
+        renderFloorPlanAndCharter();
+      }
+    }
+
+    // 8. POPULATE DROPDOWNS & FILTERS
+    function populateBranchDropdowns() {
+      const entrySelect = document.getElementById('fBranchId');
+      const dashSelect = document.getElementById('dashBranchFilter');
+      const regSelect = document.getElementById('regBranchFilter');
+      const charterSelect = document.getElementById('charterBranchSelector');
+      const perfQuickSelect = document.getElementById('perfBranchQuickSelect');
+      const reportModalSelect = document.getElementById('reportBranchSelector');
+
+      const prevDash = dashSelect.value;
+      const prevReg = regSelect.value;
+      const prevCharter = charterSelect.value;
+
+      entrySelect.innerHTML = '';
+      dashSelect.innerHTML = `<option value="ALL">${I18N[currentLang].allBranches}</option>`;
+      regSelect.innerHTML = `<option value="ALL">${I18N[currentLang].allBranches}</option>`;
+      charterSelect.innerHTML = '';
+      perfQuickSelect.innerHTML = `<option value="">-- கிளையைத் தெரிவு செய்து PDF அறிக்கை பெறுக --</option>`;
+      reportModalSelect.innerHTML = `<option value="ALL">முழு அலுவலகம் (All Branches Combined)</option>`;
+
+      branches.forEach(b => {
+        const display = getBranchDisplayName(b);
+        entrySelect.innerHTML += `<option value="${b.id}">${display}</option>`;
+        dashSelect.innerHTML += `<option value="${b.id}">${display}</option>`;
+        regSelect.innerHTML += `<option value="${b.id}">${display}</option>`;
+        perfQuickSelect.innerHTML += `<option value="${b.id}">${display}</option>`;
+        reportModalSelect.innerHTML += `<option value="${b.id}">${display}</option>`;
+        if (b.charter || (b.services && b.services.length > 0)) {
+          charterSelect.innerHTML += `<option value="${b.id}">${display}</option>`;
+        }
+      });
+
+      if (prevDash) dashSelect.value = prevDash;
+      if (prevReg) regSelect.value = prevReg;
+      if (prevCharter) charterSelect.value = prevCharter;
+
+      populateCharterServicesForBranch();
+    }
+
+    function populateCharterServicesForBranch() {
+      const bId = document.getElementById('fBranchId').value;
+      const branch = getBranchById(bId);
+      const srvSelect = document.getElementById('fCharterService');
+      srvSelect.innerHTML = `<option value="">-- பொதுவான முறைப்பாடு / சேவையைத் தெரிவு செய்க --</option>`;
+      if (branch && branch.services) {
+        branch.services.forEach(s => {
+          srvSelect.innerHTML += `<option value="${s}">${s}</option>`;
+        });
+      }
+    }
+
+    function populateMonthFilters() {
+      const monthsSet = new Set();
+      complaints.forEach(c => {
+        if (c.dateReceived && c.dateReceived.length >= 7) {
+          monthsSet.add(c.dateReceived.substring(0, 7));
+        }
+      });
+      const sortedMonths = Array.from(monthsSet).sort().reverse();
+
+      const dashMonth = document.getElementById('dashMonthFilter');
+      const regMonth = document.getElementById('regMonthFilter');
+      const prevDash = dashMonth.value;
+      const prevReg = regMonth.value;
+
+      dashMonth.innerHTML = `<option value="ALL">${I18N[currentLang].allMonths}</option>`;
+      regMonth.innerHTML = `<option value="ALL">${I18N[currentLang].allMonths}</option>`;
+
+      sortedMonths.forEach(m => {
+        const label = formatMonthLabel(m);
+        dashMonth.innerHTML += `<option value="${m}">${label}</option>`;
+        regMonth.innerHTML += `<option value="${m}">${label}</option>`;
+      });
+
+      if (prevDash && sortedMonths.includes(prevDash)) dashMonth.value = prevDash;
+      if (prevReg && sortedMonths.includes(prevReg)) regMonth.value = prevReg;
+    }
+
+    function formatMonthLabel(ym) {
+      const [y, m] = ym.split('-');
+      const monthNamesTa = ["", "ஜனவரி", "பெப்ரவரி", "மார்ச்", "ஏப்ரல்", "மே", "யூன்", "யூலை", "ஆகஸ்ட்", "செப்டம்பர்", "ஒக்டோபர்", "நவம்பர்", "டிசம்பர்"];
+      const idx = parseInt(m, 10);
+      return `${monthNamesTa[idx] || m} ${y} (${ym})`;
+    }
+
+    // 9. FORM SUBMISSION (ADD & EDIT COMPLAINTS)
+    async function handleComplaintSubmit(e) {
+      e.preventDefault();
+      const editId = document.getElementById('editRecordId').value;
+
+      const record = {
+        id: editId || `CMP-${Date.now()}`,
+        refNo: document.getElementById('fRefNo').value.trim(),
+        dateReceived: document.getElementById('fDateReceived').value,
+        receivedFrom: document.getElementById('fReceivedFrom').value.trim(),
+        sourceDate: document.getElementById('fSourceDate').value,
+        channel: document.getElementById('fChannel').value,
+        phone: document.getElementById('fPhone').value.trim(),
+        gnDivision: document.getElementById('fGnDivision').value.trim(),
+        summary: document.getElementById('fSummary').value.trim(),
+        branchId: document.getElementById('fBranchId').value,
+        charterService: document.getElementById('fCharterService').value,
+        handoverDate: document.getElementById('fHandoverDate').value,
+        interimStatus: document.getElementById('fInterimStatus').value,
+        interimDate: document.getElementById('fInterimDate').value,
+        interimNote: document.getElementById('fInterimNote').value.trim(),
+        status: document.getElementById('fStatus').value,
+        finalDate: document.getElementById('fFinalDate').value,
+        finalReply: document.getElementById('fFinalReply').value.trim(),
+        satisfaction: document.getElementById('fSatisfaction').value
+      };
+
+      if (editId) {
+        const index = complaints.findIndex(c => c.id === editId);
+        if (index !== -1) complaints[index] = record;
+        showToast("முறைப்பாடு & பதில் விபரங்கள் நேரடியாக புதுப்பிக்கப்பட்டன!", "success");
+      } else {
+        complaints.unshift(record);
+        showToast("புதிய முறைப்பாடு பதிவேட்டில் சேமிக்கப்பட்டு ஒத்திசைக்கப்பட்டது!", "success");
+      }
+
+      await persistComplaintChange(record, null);
+      populateMonthFilters();
+      resetComplaintForm();
+      refreshAllViews();
+      switchTab('register');
+    }
+
+    function editComplaint(id) {
+      const c = complaints.find(item => item.id === id);
+      if (!c) return;
+
+      document.getElementById('editRecordId').value = c.id;
+      document.getElementById('fRefNo').value = c.refNo;
+      document.getElementById('fDateReceived').value = c.dateReceived;
+      document.getElementById('fReceivedFrom').value = c.receivedFrom;
+      document.getElementById('fSourceDate').value = c.sourceDate || '';
+      document.getElementById('fChannel').value = c.channel || 'நேரில் (In-Person)';
+      document.getElementById('fPhone').value = c.phone || '';
+      document.getElementById('fGnDivision').value = c.gnDivision || '';
+      document.getElementById('fSummary').value = c.summary;
+      document.getElementById('fBranchId').value = c.branchId;
+      populateCharterServicesForBranch();
+      document.getElementById('fCharterService').value = c.charterService || '';
+      document.getElementById('fHandoverDate').value = c.handoverDate || '';
+      document.getElementById('fInterimStatus').value = c.interimStatus || 'No';
+      document.getElementById('fInterimDate').value = c.interimDate || '';
+      document.getElementById('fInterimNote').value = c.interimNote || '';
+      document.getElementById('fStatus').value = c.status || 'Pending';
+      document.getElementById('fFinalDate').value = c.finalDate || '';
+      document.getElementById('fFinalReply').value = c.finalReply || '';
+      document.getElementById('fSatisfaction').value = c.satisfaction || 'Pending';
+
+      document.getElementById('formModeTitle').textContent = `முறைப்பாடு திருத்தம் / பதில் பதிவேற்றம் (${c.refNo})`;
+      document.getElementById('btnSubmitLabel').textContent = "மாற்றங்களைச் சேமிக்கவும் (Update)";
+      switchTab('entry');
+    }
+
+    async function deleteComplaint(id) {
+      complaints = complaints.filter(c => c.id !== id);
+      await persistComplaintChange(null, id);
+      populateMonthFilters();
+      refreshAllViews();
+      showToast("முறைப்பாடு பதிவேட்டிலிருந்து நீக்கப்பட்டது.", "info");
+    }
+
+    function resetComplaintForm() {
+      document.getElementById('complaintForm').reset();
+      document.getElementById('editRecordId').value = '';
+      const todayStr = new Date().toISOString().split('T')[0];
+      document.getElementById('fDateReceived').value = todayStr;
+      document.getElementById('fHandoverDate').value = todayStr;
+      generateNextRefNo();
+      document.getElementById('formModeTitle').textContent = I18N[currentLang].formHeaderNew;
+      document.getElementById('btnSubmitLabel').textContent = I18N[currentLang].btnSaveRecord;
+    }
+
+    // 9B. QUICK REPLY MODAL FOR BRANCH OFFICERS
+    function openQuickReplyModal(id) {
+      const c = complaints.find(item => item.id === id);
+      if (!c) return;
+      const b = getBranchById(c.branchId);
+      document.getElementById('qrRecordId').value = c.id;
+      document.getElementById('qrModalTitle').textContent = `கிளைப் பதில் பதிவேற்றம்: ${c.refNo}`;
+      document.getElementById('qrModalSub').textContent = `Room ${b.room} - ${b.ta} (${b.en})`;
+      document.getElementById('qrSummaryPreview').textContent = `${c.receivedFrom}: ${c.summary}`;
+
+      document.getElementById('qrInterimStatus').value = c.interimStatus || 'No';
+      document.getElementById('qrInterimDate').value = c.interimDate || new Date().toISOString().split('T')[0];
+      document.getElementById('qrInterimNote').value = c.interimNote || '';
+      document.getElementById('qrStatus').value = c.status || 'Pending';
+      document.getElementById('qrFinalDate').value = c.finalDate || '';
+      document.getElementById('qrFinalReply').value = c.finalReply || '';
+
+      document.getElementById('quickReplyModal').classList.remove('hidden');
+    }
+
+    function closeQuickReplyModal() {
+      document.getElementById('quickReplyModal').classList.add('hidden');
+    }
+
+    async function saveQuickReply(e) {
+      e.preventDefault();
+      const id = document.getElementById('qrRecordId').value;
+      const idx = complaints.findIndex(c => c.id === id);
+      if (idx === -1) return;
+
+      complaints[idx].interimStatus = document.getElementById('qrInterimStatus').value;
+      complaints[idx].interimDate = document.getElementById('qrInterimDate').value;
+      complaints[idx].interimNote = document.getElementById('qrInterimNote').value.trim();
+      complaints[idx].status = document.getElementById('qrStatus').value;
+      complaints[idx].finalDate = document.getElementById('qrFinalDate').value;
+      complaints[idx].finalReply = document.getElementById('qrFinalReply').value.trim();
+      if (complaints[idx].status === 'Resolved' && complaints[idx].satisfaction === 'Pending') {
+        complaints[idx].satisfaction = 'Satisfied';
+      }
+
+      await persistComplaintChange(complaints[idx], null);
+      closeQuickReplyModal();
+      refreshAllViews();
+      showToast("கிளைப் பதில் (இடைக்கால / இறுதிப் பதில்) வெற்றிகரமாக புதுப்பிக்கப்பட்டது!", "success");
+    }
+
+    // 10. REFRESH ALL ANALYTICS, CHARTS & TABLE
+    function refreshAllViews() {
+      const selectedMonth = document.getElementById('dashMonthFilter').value;
+      const selectedBranch = document.getElementById('dashBranchFilter').value;
+
+      const filtered = complaints.filter(c => {
+        const matchM = selectedMonth === 'ALL' || (c.dateReceived && c.dateReceived.startsWith(selectedMonth));
+        const matchB = selectedBranch === 'ALL' || c.branchId === selectedBranch;
+        return matchM && matchB;
+      });
+
+      const total = filtered.length;
+      const pending = filtered.filter(c => c.status === 'Pending' || c.status === 'In Progress').length;
+      const interim = filtered.filter(c => c.interimStatus === 'Yes').length;
+      const resolved = filtered.filter(c => c.status === 'Resolved').length;
+      const satisfied = filtered.filter(c => c.satisfaction === 'Satisfied').length;
+
+      const latestMonth = complaints.map(c => c.dateReceived?.substring(0, 7)).filter(Boolean).sort().reverse()[0] || "2026-12";
+      const latestMonthCount = complaints.filter(c => c.dateReceived?.startsWith(latestMonth)).length;
+
+      document.getElementById('kpi-total').textContent = total;
+      document.getElementById('kpi-this-month').textContent = `நடப்பு மாதம் (${latestMonth}): ${latestMonthCount}`;
+
+      document.getElementById('kpi-pending').textContent = pending;
+      document.getElementById('kpi-pending-pct').textContent = `${total ? Math.round((pending / total) * 100) : 0}% மொத்தத்தில்`;
+
+      document.getElementById('kpi-interim').textContent = interim;
+      document.getElementById('kpi-interim-pct').textContent = `${total ? Math.round((interim / total) * 100) : 0}% வழங்கப்பட்டது`;
+
+      document.getElementById('kpi-resolved').textContent = resolved;
+      document.getElementById('kpi-resolved-pct').textContent = `${total ? Math.round((resolved / total) * 100) : 0}% தீர்வு விகிதம்`;
+
+      const satRate = resolved ? Math.round((satisfied / resolved) * 100) : 0;
+      document.getElementById('kpi-satisfaction').textContent = `${satRate}%`;
+
+      const branchCounts = {};
+      filtered.forEach(c => {
+        branchCounts[c.branchId] = (branchCounts[c.branchId] || 0) + 1;
+      });
+      const sortedBranchEntries = Object.entries(branchCounts).sort((a, b) => b[1] - a[1]);
+
+      if (sortedBranchEntries.length > 0) {
+        const topB = getBranchById(sortedBranchEntries[0][0]);
+        document.getElementById('kpi-top-branch-mini').textContent = `அதிகம்: Room ${topB.room} (${sortedBranchEntries[0][1]})`;
+      } else {
+        document.getElementById('kpi-top-branch-mini').textContent = `அதிக முறைப்பாடு: -`;
+      }
+
+      renderBranchPercentageList(sortedBranchEntries, total);
+      renderCharts(filtered, sortedBranchEntries);
+      renderRegisterTable();
+      renderBranchPerformanceCards();
+    }
+
+    function renderBranchPercentageList(sortedEntries, total) {
+      const container = document.getElementById('branchPercentageList');
+      if (sortedEntries.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">தரவுகள் இல்லை</p>`;
+        return;
+      }
+
+      container.innerHTML = sortedEntries.map(([bId, count], idx) => {
+        const b = getBranchById(bId);
+        const pct = total ? Math.round((count / total) * 100) : 0;
+        const resolvedInBranch = complaints.filter(c => c.branchId === bId && c.status === 'Resolved').length;
+        const isTop = idx === 0;
+        return `
+          <div onclick="openBranchReportModal('${bId}')" class="cursor-pointer p-3 rounded-xl transition hover:shadow-md ${isTop ? 'bg-amber-50 border border-amber-300' : 'bg-purple-50/70 border border-purple-100 hover:border-purple-300'}">
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span class="text-indigo-950 truncate pr-2">Room ${b.room}: ${currentLang === 'en' ? b.en : b.ta}</span>
+              <span class="px-2 py-0.5 rounded-full ${isTop ? 'bg-amber-400 text-indigo-950' : 'bg-purple-200 text-purple-900'} shrink-0">
+                ${count} (${pct}%)
+              </span>
+            </div>
+            <div class="w-full bg-slate-200 h-2 rounded-full mt-2 overflow-hidden">
+              <div class="h-full ${isTop ? 'bg-amber-500' : 'bg-purple-600'} rounded-full" style="width: ${pct}%"></div>
+            </div>
+            <div class="flex items-center justify-between text-[10px] text-slate-600 mt-1.5 font-medium">
+              <span>தீர்க்கப்பட்டவை: ${resolvedInBranch}/${count}</span>
+              <span class="text-purple-700 font-bold"><i class="fa-solid fa-file-pdf mr-0.5"></i> PDF அறிக்கை</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 11. CHART.JS VISUALIZATIONS
+    function renderCharts(filtered, sortedBranchEntries) {
+      const monthMap = {};
+      complaints.forEach(c => {
+        if (!c.dateReceived) return;
+        const ym = c.dateReceived.substring(0, 7);
+        if (!monthMap[ym]) monthMap[ym] = { total: 0, resolved: 0 };
+        monthMap[ym].total += 1;
+        if (c.status === 'Resolved') monthMap[ym].resolved += 1;
+      });
+      const months = Object.keys(monthMap).sort();
+      const monthlyTotals = months.map(m => monthMap[m].total);
+      const monthlyResolved = months.map(m => monthMap[m].resolved);
+
+      if (monthlyChartInstance) monthlyChartInstance.destroy();
+      monthlyChartInstance = new Chart(document.getElementById('monthlyChart'), {
+        type: 'bar',
+        data: {
+          labels: months,
+          datasets: [
+            {
+              label: 'பெறப்பட்டவை (Received)',
+              data: monthlyTotals,
+              backgroundColor: '#6d28d9',
+              borderRadius: 8
+            },
+            {
+              label: 'தீர்க்கப்பட்டவை (Resolved)',
+              data: monthlyResolved,
+              backgroundColor: '#10b981',
+              borderRadius: 8
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'top', labels: { font: { size: 11, weight: 'bold' } } } },
+          scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+        }
+      });
+
+      const pendingCount = filtered.filter(c => c.status === 'Pending').length;
+      const inProgCount = filtered.filter(c => c.status === 'In Progress').length;
+      const resolvedCount = filtered.filter(c => c.status === 'Resolved').length;
+
+      if (statusChartInstance) statusChartInstance.destroy();
+      statusChartInstance = new Chart(document.getElementById('statusChart'), {
+        type: 'doughnut',
+        data: {
+          labels: ['நிலுவை (Pending)', 'நடவடிக்கை (In Progress)', 'இறுதிப் பதில் (Resolved)'],
+          datasets: [{
+            data: [pendingCount, inProgCount, resolvedCount],
+            backgroundColor: ['#f59e0b', '#7c3aed', '#10b981'],
+            borderWidth: 2,
+            borderColor: '#ffffff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '62%',
+          plugins: { legend: { position: 'bottom', labels: { font: { size: 11, weight: 'bold' } } } }
+        }
+      });
+
+      const branchLabels = sortedBranchEntries.map(([bId]) => {
+        const b = getBranchById(bId);
+        return `Rm ${b.room}: ${b.ta.substring(0, 16)}`;
+      });
+      const branchValues = sortedBranchEntries.map(([, cnt]) => cnt);
+
+      if (branchChartInstance) branchChartInstance.destroy();
+      branchChartInstance = new Chart(document.getElementById('branchChart'), {
+        type: 'bar',
+        data: {
+          labels: branchLabels,
+          datasets: [{
+            label: 'முறைப்பாடுகள் எண்ணிக்கை',
+            data: branchValues,
+            backgroundColor: ['#4f46e5', '#7c3aed', '#9333ea', '#6366f1', '#8b5cf6', '#a855f7'],
+            borderRadius: 8
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { x: { beginAtZero: true, ticks: { stepSize: 1 } } }
+        }
+      });
+    }
+
+    // 12. RENDER REGISTER TABLE
+    function renderRegisterTable() {
+      const search = document.getElementById('regSearchInput').value.toLowerCase();
+      const monthF = document.getElementById('regMonthFilter').value;
+      const branchF = document.getElementById('regBranchFilter').value;
+      const statusF = document.getElementById('regStatusFilter').value;
+
+      const filtered = complaints.filter(c => {
+        const matchSearch = !search ||
+          c.refNo.toLowerCase().includes(search) ||
+          c.receivedFrom.toLowerCase().includes(search) ||
+          c.summary.toLowerCase().includes(search) ||
+          (c.gnDivision && c.gnDivision.toLowerCase().includes(search));
+        const matchM = monthF === 'ALL' || (c.dateReceived && c.dateReceived.startsWith(monthF));
+        const matchB = branchF === 'ALL' || c.branchId === branchF;
+        const matchS = statusF === 'ALL' ||
+          (statusF === 'INTERIM_YES' ? c.interimStatus === 'Yes' : c.status === statusF);
+        return matchSearch && matchM && matchB && matchS;
+      });
+
+      const tbody = document.getElementById('registerTableBody');
+      const emptyState = document.getElementById('registerEmptyState');
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      tbody.innerHTML = filtered.map(c => {
+        const b = getBranchById(c.branchId);
+        const statusBadge = c.status === 'Resolved'
+          ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">✓ இறுதிப் பதில் (${c.finalDate || '-'})</span>`
+          : (c.status === 'In Progress'
+            ? `<span class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 font-bold text-[10px]">⟳ நடவடிக்கையில்</span>`
+            : `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-[10px]">⏳ நிலுவையில்</span>`);
+
+        const interimBadge = c.interimStatus === 'Yes'
+          ? `<span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 font-bold text-[10px]">ஆம் (${c.interimDate || '-'})</span><p class="text-[11px] text-slate-600 mt-1">${c.interimNote || ''}</p>`
+          : `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 font-semibold text-[10px]">இல்லை</span>`;
+
+        return `
+          <tr class="hover:bg-purple-50/60 transition align-top">
+            <td class="py-3 px-3">
+              <div class="font-extrabold text-indigo-950">${c.refNo}</div>
+              <div class="text-[11px] text-purple-700 font-semibold mt-0.5"><i class="fa-regular fa-calendar mr-1"></i>${c.dateReceived}</div>
+              <span class="inline-block mt-1 px-2 py-0.5 rounded bg-slate-100 text-[10px] text-slate-600">${c.channel || ''}</span>
+            </td>
+            <td class="py-3 px-3">
+              <div class="font-bold text-slate-800">${c.receivedFrom}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">மூலத் திகதி: ${c.sourceDate || '-'}</div>
+              <div class="text-[10px] text-indigo-600 font-medium mt-0.5">${c.gnDivision || ''}</div>
+            </td>
+            <td class="py-3 px-3 max-w-xs">
+              <p class="text-slate-800 font-medium leading-relaxed">${c.summary}</p>
+              ${c.charterService ? `<span class="inline-block mt-1 px-2 py-0.5 rounded bg-purple-50 border border-purple-200 text-[10px] text-purple-800 font-semibold">${c.charterService}</span>` : ''}
+            </td>
+            <td class="py-3 px-3">
+              <button onclick="openBranchReportModal('${b.id}')" class="px-2 py-0.5 rounded-lg bg-indigo-900 hover:bg-purple-700 text-white font-bold text-[10px] transition" title="கிளை PDF அறிக்கை பார்க்க">
+                Room ${b.room} <i class="fa-solid fa-file-pdf ml-1 text-amber-300"></i>
+              </button>
+              <div class="font-bold text-indigo-950 mt-1">${currentLang === 'en' ? b.en : b.ta}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">கையளிப்பு: ${c.handoverDate || '-'}</div>
+            </td>
+            <td class="py-3 px-3 max-w-[180px]">
+              ${interimBadge}
+            </td>
+            <td class="py-3 px-3 max-w-[200px]">
+              ${statusBadge}
+              <p class="text-[11px] text-slate-600 mt-1">${c.finalReply || '-'}</p>
+            </td>
+            <td class="py-3 px-3 text-center no-print">
+              <div class="flex flex-col items-center gap-1.5">
+                <button onclick="openQuickReplyModal('${c.id}')" class="w-full px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shadow-sm transition flex items-center justify-center gap-1" title="கிளைப் பதில் சேர்க்க">
+                  <i class="fa-solid fa-reply"></i> பதில் இடு
+                </button>
+                <div class="flex items-center gap-1">
+                  <button onclick="editComplaint('${c.id}')" class="p-1.5 rounded-lg bg-indigo-100 hover:bg-indigo-600 text-indigo-700 hover:text-white transition" title="முழு திருத்தம்">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                  </button>
+                  <button onclick="deleteComplaint('${c.id}')" class="p-1.5 rounded-lg bg-rose-100 hover:bg-rose-600 text-rose-700 hover:text-white transition" title="நீக்கு">
+                    <i class="fa-solid fa-trash"></i>
+                  </button>
+                </div>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // 13. INDIVIDUAL BRANCH PERFORMANCE SCORECARDS & A4 PRINTABLE PDF REPORT
+    function renderBranchPerformanceCards() {
+      const grid = document.getElementById('branchPerformanceGrid');
+      if (!grid) return;
+
+      // Include all branches that have complaints OR are primary Citizen Charter branches
+      const activeBranches = branches.filter(b => b.charter || complaints.some(c => c.branchId === b.id));
+
+      grid.innerHTML = activeBranches.map(b => {
+        const bComplaints = complaints.filter(c => c.branchId === b.id);
+        const total = bComplaints.length;
+        const resolved = bComplaints.filter(c => c.status === 'Resolved').length;
+        const interim = bComplaints.filter(c => c.interimStatus === 'Yes').length;
+        const pending = total - resolved;
+        const rate = total ? Math.round((resolved / total) * 100) : 100;
+
+        // Calculate Average Response Days for resolved complaints
+        let totalDays = 0;
+        let datedCount = 0;
+        bComplaints.forEach(c => {
+          if (c.status === 'Resolved' && c.dateReceived && c.finalDate) {
+            const d1 = new Date(c.dateReceived);
+            const d2 = new Date(c.finalDate);
+            const diff = Math.max(1, Math.round((d2 - d1) / (1000 * 60 * 60 * 24)));
+            totalDays += diff;
+            datedCount++;
+          }
+        });
+        const avgDays = datedCount ? `${Math.round(totalDays / datedCount)} நாட்கள்` : '-';
+
+        const badgeColor = total === 0
+          ? 'bg-slate-100 text-slate-600'
+          : (rate >= 75 ? 'bg-emerald-100 text-emerald-800' : (rate >= 40 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800'));
+
+        return `
+          <div class="bg-white rounded-2xl p-5 civic-card-glow border border-purple-100 hover:border-purple-400 transition flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="px-2.5 py-0.5 rounded-lg bg-indigo-950 text-white text-[10px] font-extrabold">Room ${b.room}</span>
+                  <h4 class="text-sm font-extrabold text-indigo-950 mt-1.5">${b.ta}</h4>
+                  <p class="text-[11px] text-slate-500 font-medium">${b.en}</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-xs font-extrabold ${badgeColor}">
+                  ${total === 0 ? '0 முறைப்பாடு' : `${rate}% தீர்வு`}
+                </span>
+              </div>
+
+              <div class="grid grid-cols-4 gap-1.5 mt-4 text-center">
+                <div class="p-2 rounded-xl bg-indigo-50">
+                  <p class="text-[10px] text-slate-500 font-bold">மொத்தம்</p>
+                  <p class="text-sm font-extrabold text-indigo-950">${total}</p>
+                </div>
+                <div class="p-2 rounded-xl bg-amber-50">
+                  <p class="text-[10px] text-amber-700 font-bold">நிலுவை</p>
+                  <p class="text-sm font-extrabold text-amber-700">${pending}</p>
+                </div>
+                <div class="p-2 rounded-xl bg-purple-50">
+                  <p class="text-[10px] text-purple-700 font-bold">இடைக்கால</p>
+                  <p class="text-sm font-extrabold text-purple-700">${interim}</p>
+                </div>
+                <div class="p-2 rounded-xl bg-emerald-50">
+                  <p class="text-[10px] text-emerald-700 font-bold">இறுதி</p>
+                  <p class="text-sm font-extrabold text-emerald-700">${resolved}</p>
+                </div>
+              </div>
+
+              <div class="mt-3 flex items-center justify-between text-[11px] text-slate-600">
+                <span>சராசரி தீர்வு காலம்: <strong>${avgDays}</strong></span>
+                <span>${total > 0 ? `${resolved}/${total} நிறைவு` : 'சிறப்பான சேவை'}</span>
+              </div>
+            </div>
+
+            <button onclick="openBranchReportModal('${b.id}')" class="mt-4 w-full py-2 px-3 rounded-xl bg-purple-50 hover:bg-indigo-700 text-indigo-900 hover:text-white border border-purple-200 text-xs font-extrabold transition flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-file-pdf"></i>
+              <span>கிளை முழு அறிக்கை & PDF அச்சு</span>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openBranchReportModal(branchId) {
+      const targetId = branchId || 'ALL';
+      const sel = document.getElementById('reportBranchSelector');
+      sel.value = targetId;
+      renderBranchReportContent(targetId);
+      document.getElementById('branchReportModal').classList.remove('hidden');
+    }
+
+    function closeBranchReportModal() {
+      document.getElementById('branchReportModal').classList.add('hidden');
+      document.body.classList.remove('printing-branch-report');
+    }
+
+    function printBranchReportA4() {
+      document.body.classList.add('printing-branch-report');
+      window.print();
+      setTimeout(() => {
+        document.body.classList.remove('printing-branch-report');
+      }, 500);
+    }
+
+    function renderBranchReportContent(branchId) {
+      const container = document.getElementById('branchReportPrintableBody');
+      const isAll = branchId === 'ALL';
+      const branchObj = isAll ? null : getBranchById(branchId);
+      const list = isAll ? complaints : complaints.filter(c => c.branchId === branchId);
+
+      const total = list.length;
+      const resolved = list.filter(c => c.status === 'Resolved').length;
+      const interim = list.filter(c => c.interimStatus === 'Yes').length;
+      const pending = total - resolved;
+      const pct = total ? Math.round((resolved / total) * 100) : 0;
+
+      const savedEmblem = localStorage.getItem('vsw_ds_emblem') || 'ds logo.jpg';
+      const emblemHtml = `<img src="${savedEmblem}" onerror="this.style.display='none'" class="w-16 h-16 object-contain rounded-xl border border-slate-200 p-0.5 bg-white" />`;
+
+      const todayPrintDate = new Date().toLocaleDateString('en-GB');
+
+      const rowsHtml = list.length === 0
+        ? `<tr><td colspan="7" class="py-8 text-center text-slate-500 font-bold">இக்கிளைக்குரிய முறைப்பாடுகள் எதுவும் பதிவாகவில்லை.</td></tr>`
+        : list.map((c, idx) => {
+            const b = getBranchById(c.branchId);
+            return `
+              <tr class="border-b border-slate-300 align-top text-[11px]">
+                <td class="p-2 font-bold text-slate-900">${idx + 1}. ${c.refNo}<br><span class="text-[10px] text-slate-600">${c.dateReceived}</span></td>
+                <td class="p-2"><strong>${c.receivedFrom}</strong><br><span class="text-[10px] text-slate-600">மூலத் திகதி: ${c.sourceDate || '-'}</span></td>
+                <td class="p-2">${c.summary}</td>
+                <td class="p-2 font-semibold">Room ${b.room} - ${b.ta}<br><span class="text-[10px] text-slate-600">கையளிப்பு: ${c.handoverDate || '-'}</span></td>
+                <td class="p-2">${c.interimStatus === 'Yes' ? `<strong>ஆம் (${c.interimDate || '-'})</strong><br>${c.interimNote || ''}` : 'இல்லை'}</td>
+                <td class="p-2">${c.finalReply || '-'}<br><span class="text-[10px] text-slate-600">${c.finalDate ? `திகதி: ${c.finalDate}` : ''}</span></td>
+                <td class="p-2 font-extrabold ${c.status === 'Resolved' ? 'text-emerald-700' : 'text-amber-700'}">
+                  ${c.status === 'Resolved' ? 'இறுதிப் பதில் வழங்கப்பட்டது' : (c.status === 'In Progress' ? 'நடவடிக்கையில்' : 'நிலுவையில்')}
+                </td>
+              </tr>
+            `;
+          }).join('');
+
+      container.innerHTML = `
+        <!-- Official Header -->
+        <div class="flex items-center justify-between border-b-2 border-indigo-950 pb-4">
+          <div class="flex items-center gap-3.5">
+            ${emblemHtml}
+            <div>
+              <p class="text-[11px] font-bold uppercase text-slate-600">இலங்கை சனநாயக சோசலிசக் குடியரசு | Democratic Socialist Republic of Sri Lanka</p>
+              <h2 class="text-lg font-extrabold text-indigo-950">பிரதேச செயலகம் - வலிகாமம் தென்மேற்கு (சண்டிலிப்பாய்)</h2>
+              <p class="text-xs font-bold text-purple-800">
+                ${isAll
+                  ? 'முழு அலுவலக பொதுமக்கள் முறைப்பாட்டுப் பதிவேடு & செயற்றிறன் அறிக்கை'
+                  : `கிளை செயற்றிறன் & முறைப்பாட்டு அறிக்கை: Room ${branchObj.room} - ${branchObj.ta} (${branchObj.en})`}
+              </p>
+            </div>
+          </div>
+          <div class="text-right text-[11px] text-slate-600">
+            <p class="font-bold text-slate-900">அறிக்கைத் திகதி: ${todayPrintDate}</p>
+            <p>Public Complaint Register</p>
+          </div>
+        </div>
+
+        <!-- KPI Summary Strip -->
+        <div class="grid grid-cols-5 gap-3 text-center">
+          <div class="p-3 rounded-xl border border-slate-300 bg-slate-50">
+            <p class="text-[10px] font-bold text-slate-600">மொத்த முறைப்பாடுகள்</p>
+            <p class="text-xl font-extrabold text-indigo-950">${total}</p>
+          </div>
+          <div class="p-3 rounded-xl border border-slate-300 bg-amber-50">
+            <p class="text-[10px] font-bold text-amber-800">நிலுவை / நடவடிக்கை</p>
+            <p class="text-xl font-extrabold text-amber-700">${pending}</p>
+          </div>
+          <div class="p-3 rounded-xl border border-slate-300 bg-purple-50">
+            <p class="text-[10px] font-bold text-purple-800">இடைக்கால பதில்</p>
+            <p class="text-xl font-extrabold text-purple-700">${interim}</p>
+          </div>
+          <div class="p-3 rounded-xl border border-slate-300 bg-emerald-50">
+            <p class="text-[10px] font-bold text-emerald-800">இறுதிப் பதில் / தீர்வு</p>
+            <p class="text-xl font-extrabold text-emerald-700">${resolved}</p>
+          </div>
+          <div class="p-3 rounded-xl border border-indigo-900 bg-indigo-950 text-white">
+            <p class="text-[10px] font-bold text-purple-200">தீர்வு விகிதம் (%)</p>
+            <p class="text-xl font-extrabold text-amber-300">${pct}%</p>
+          </div>
+        </div>
+
+        <!-- Detailed Itemized Table -->
+        <table class="w-full text-left border-collapse border border-slate-300">
+          <thead>
+            <tr class="bg-indigo-950 text-white text-[10px] uppercase">
+              <th class="p-2 border border-slate-400">பதிவு இலக்கம் / திகதி</th>
+              <th class="p-2 border border-slate-400">எங்கிருந்து / மூலத் திகதி</th>
+              <th class="p-2 border border-slate-400">முறைப்பாட்டின் சாராம்சம்</th>
+              <th class="p-2 border border-slate-400">பிரிவு & கையளிப்பு</th>
+              <th class="p-2 border border-slate-400">இடைக்கால பதில்</th>
+              <th class="p-2 border border-slate-400">இறுதிப் பதில் விபரம்</th>
+              <th class="p-2 border border-slate-400">நிலை</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml}
+          </tbody>
+        </table>
+
+        <!-- Official Sign-off Footer -->
+        <div class="grid grid-cols-3 gap-6 pt-10 text-center text-xs font-bold text-slate-800">
+          <div>
+            <div class="border-t border-slate-400 pt-1.5">பொறுப்பு உத்தியோகத்தர் / கிளைத் தலைவர்</div>
+          </div>
+          <div>
+            <div class="border-t border-slate-400 pt-1.5">உதவிப் பிரதேச செயலாளர்</div>
+          </div>
+          <div>
+            <div class="border-t border-slate-400 pt-1.5">பிரதேச செயலாளர், சண்டிலிப்பாய்</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // 14. FLOOR PLAN & CITIZEN CHARTER RENDERING
+    function renderFloorPlanAndCharter() {
+      const groundGrid = document.getElementById('groundFloorGrid');
+      const upperGrid = document.getElementById('upperFloorGrid');
+
+      groundGrid.innerHTML = '';
+      upperGrid.innerHTML = '';
+
+      branches.forEach(b => {
+        const count = complaints.filter(c => c.branchId === b.id).length;
+        const cardHtml = `
+          <div onclick="selectBranchInCharter('${b.id}')" class="cursor-pointer p-2.5 rounded-xl border transition shadow-sm hover:shadow-md bg-white border-purple-100 hover:border-purple-400">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-indigo-900 text-white">
+                Room ${b.room}
+              </span>
+              ${count > 0 ? `<span class="px-1.5 py-0.5 rounded-full bg-purple-100 text-purple-900 text-[10px] font-extrabold">${count} முறைப்பாடு</span>` : ''}
+            </div>
+            <p class="text-xs font-extrabold text-indigo-950 mt-1.5 leading-snug">${b.ta}</p>
+            <p class="text-[10px] text-slate-600 font-medium">${b.en}</p>
+            <p class="text-[10px] text-purple-700">${b.si}</p>
+          </div>
+        `;
+        if (b.floor === 'Upper') {
+          upperGrid.innerHTML += cardHtml;
+        } else {
+          groundGrid.innerHTML += cardHtml;
+        }
+      });
+
+      renderCharterDetails();
+    }
+
+    function selectBranchInCharter(bId) {
+      const sel = document.getElementById('charterBranchSelector');
+      if (Array.from(sel.options).some(o => o.value === bId)) {
+        sel.value = bId;
+        renderCharterDetails();
+      }
+      showToast(`பிரிவு விபரங்கள் கீழே காட்டப்பட்டுள்ளன.`, "info");
+    }
+
+    function renderCharterDetails() {
+      const bId = document.getElementById('charterBranchSelector').value;
+      const b = getBranchById(bId);
+      const container = document.getElementById('charterDetailsContainer');
+
+      if (!b || !b.services || b.services.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-500 col-span-2">இப்பிரிவிற்கான சேவை விபரங்கள் இல்லை.</p>`;
+        return;
+      }
+
+      container.innerHTML = b.services.map((srv, idx) => `
+        <div class="p-4 rounded-2xl bg-purple-50/70 border border-purple-200 flex items-start gap-3">
+          <span class="w-7 h-7 rounded-xl bg-indigo-900 text-white text-xs font-extrabold flex items-center justify-center shrink-0">
+            ${idx + 1}
+          </span>
+          <div>
+            <h4 class="text-xs font-extrabold text-indigo-950">${srv}</h4>
+            <p class="text-[11px] text-purple-700 mt-1">அறை இலக்கம்: Room ${b.room} | ${b.ta} (${b.en})</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Optional Citizen Charter Excel Uploader
+    document.getElementById('charterExcelUpload').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          const wb = XLSX.read(evt.target.result, { type: 'binary' });
+          showToast(`Excel கோப்பு (${wb.SheetNames.length} sheets) வெற்றிகரமாக வாசிக்கப்பட்டது!`, "success");
+        } catch (err) {
+          showToast("Excel கோப்பினை வாசிப்பதில் பிழை.", "info");
+        }
+      };
+      reader.readAsBinaryString(file);
+    });
+
+    // Optional Floor Plan Image Uploader
+    document.getElementById('floorPlanUpload').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        document.getElementById('uploadedFloorPlanImg').src = evt.target.result;
+        document.getElementById('uploadedFloorPlanContainer').classList.remove('hidden');
+        showToast("தளவமைப்பு வரைபடம் பதிவேற்றப்பட்டது!", "success");
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // 15. CLOUD SYNC MODAL & GOOGLE SHEETS APPS SCRIPT BRIDGE
+    function openCloudSyncModal() {
+      document.getElementById('cloudSyncModal').classList.remove('hidden');
+    }
+
+    function closeCloudSyncModal() {
+      document.getElementById('cloudSyncModal').classList.add('hidden');
+    }
+
+    function saveGoogleScriptUrl() {
+      const url = document.getElementById('googleScriptUrlInput').value.trim();
+      if (!url) {
+        localStorage.removeItem('vsw_ds_gs_url');
+        showToast("Google Sheets URL நீக்கப்பட்டது.", "info");
+        return;
+      }
+      localStorage.setItem('vsw_ds_gs_url', url);
+      persistComplaintChange();
+      showToast("Google Sheets Web App URL வெற்றிகரமாக இணைக்கப்பட்டது!", "success");
+    }
+
+    async function syncFromGoogleSheetNow(silent = false) {
+      const gsUrl = localStorage.getItem('vsw_ds_gs_url');
+      if (!gsUrl) return;
+      try {
+        const res = await fetch(gsUrl);
+        const rows = await res.json();
+        if (Array.isArray(rows) && rows.length > 0) {
+          complaints = rows;
+          localStorage.setItem('vsw_ds_complaints', JSON.stringify(complaints));
+          populateMonthFilters();
+          refreshAllViews();
+          if (!silent) showToast(`Google Sheet-இலிருந்து ${rows.length} பதிவுகள் பெறப்பட்டன!`, "success");
+        }
+      } catch (err) {
+        if (!silent) showToast("Google Sheet தரவுகளைப் பெறுவதில் பிழை.", "info");
+      }
+    }
+
+    function copyAppsScriptCode() {
+      const codeText = document.getElementById('appsScriptCodeBlock').textContent;
+      const ta = document.createElement('textarea');
+      ta.value = codeText;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast("Google Apps Script குறியீடு நகலெடுக்கப்பட்டது!", "success");
+    }
+
+    // 16. EXCEL EXPORT & SHARE SUMMARY
+    function exportToExcel() {
+      const rows = complaints.map((c, idx) => {
+        const b = getBranchById(c.branchId);
+        return {
+          "இலக்கம் (No)": idx + 1,
+          "பதிவு இலக்கம் (Ref No)": c.refNo,
+          "பெறப்பட்ட திகதி (Date Received)": c.dateReceived,
+          "எங்கிருந்து வந்தது (Received From)": c.receivedFrom,
+          "மூலத் திகதி (Source Date)": c.sourceDate || "-",
+          "வழிமுறை (Channel)": c.channel || "-",
+          "கிராம அலுவலர் பிரிவு (GN Division)": c.gnDivision || "-",
+          "முறைப்பாட்டின் சாராம்சம் (Summary)": c.summary,
+          "பிரிவு இலக்கம் (Room)": b.room,
+          "ஒப்படைக்கப்பட்ட பிரிவு (Branch)": `${b.ta} / ${b.en}`,
+          "கையளித்த திகதி (Handover Date)": c.handoverDate || "-",
+          "இடைக்கால பதில் (Interim Reply)": c.interimStatus,
+          "இடைக்கால பதில் திகதி (Interim Date)": c.interimDate || "-",
+          "இடைக்கால பதில் விபரம்": c.interimNote || "-",
+          "இறுதி நிலை (Final Status)": c.status,
+          "இறுதிப் பதில் திகதி (Final Date)": c.finalDate || "-",
+          "இறுதிப் பதில் சுருக்கம் (Final Reply)": c.finalReply || "-",
+          "பொதுமக்கள் திருப்தி (Satisfaction)": c.satisfaction || "-"
+        };
+      });
+
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Complaint_Register");
+      XLSX.writeFile(wb, `Sandilipay_DS_Complaint_Register_${new Date().toISOString().slice(0,10)}.xlsx`);
+      showToast("Excel கோப்பு வெற்றிகரமாக பதிவிறக்கம் செய்யப்பட்டது!", "success");
+    }
+
+    function shareSummaryReport() {
+      const total = complaints.length;
+      const resolved = complaints.filter(c => c.status === 'Resolved').length;
+      const pending = total - resolved;
+      const pct = total ? Math.round((resolved / total) * 100) : 0;
+
+      const text = `📊 பிரதேச செயலகம் - வலிகாமம் தென்மேற்கு (சண்டிலிப்பாய்)\n` +
+        `பொதுமக்கள் முறைப்பாட்டுப் பதிவேடு சுருக்கம்:\n` +
+        `• மொத்த முறைப்பாடுகள்: ${total}\n` +
+        `• இறுதிப் பதில் வழங்கப்பட்டவை: ${resolved} (${pct}%)\n` +
+        `• நிலுவை / நடவடிக்கையில்: ${pending}\n` +
+        `(Sandilipay DS Public Complaint Monitoring System)`;
+
+      const tempInput = document.createElement('textarea');
+      tempInput.value = text;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      showToast("சுருக்க அறிக்கை Clipboard இல் நகலெடுக்கப்பட்டது! WhatsApp / Email இல் பகிரலாம்.", "success");
+    }
+
+    // 17. DATA-AWARE SMART AI ASSISTANT ENGINE
+    function toggleAiChat() {
+      const chatWin = document.getElementById('aiChatWindow');
+      chatWin.classList.toggle('hidden');
+      if (!chatWin.classList.contains('hidden')) {
+        document.getElementById('aiChatInput').focus();
+      }
+    }
+
+    function openAiChatWithPrompt(promptText) {
+      const chatWin = document.getElementById('aiChatWindow');
+      chatWin.classList.remove('hidden');
+      askAiFromChip(promptText);
+    }
+
+    function askAiFromChip(query) {
+      appendChatMessage('user', query);
+      const reply = generateSmartAiReply(query);
+      setTimeout(() => appendChatMessage('ai', reply), 300);
+    }
+
+    function handleAiChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('aiChatInput');
+      const query = input.value.trim();
+      if (!query) return;
+      input.value = '';
+      askAiFromChip(query);
+    }
+
+    function appendChatMessage(sender, htmlContent) {
+      const feed = document.getElementById('aiChatMessages');
+      if (sender === 'user') {
+        feed.innerHTML += `
+          <div class="flex justify-end">
+            <div class="bg-indigo-700 text-white px-3.5 py-2.5 rounded-2xl rounded-tr-none shadow max-w-[82%] font-medium">
+              ${htmlContent}
+            </div>
+          </div>
+        `;
+      } else {
+        feed.innerHTML += `
+          <div class="flex items-start gap-2.5">
+            <div class="w-7 h-7 rounded-full bg-purple-700 text-white flex items-center justify-center shrink-0 mt-0.5 text-xs">
+              <i class="fa-solid fa-robot"></i>
+            </div>
+            <div class="bg-white p-3 rounded-2xl rounded-tl-none shadow-sm border border-purple-200 text-slate-800 leading-relaxed max-w-[88%]">
+              ${htmlContent}
+            </div>
+          </div>
+        `;
+      }
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    function generateSmartAiReply(query) {
+      const q = query.toLowerCase();
+      const total = complaints.length;
+      const resolved = complaints.filter(c => c.status === 'Resolved');
+      const pending = complaints.filter(c => c.status !== 'Resolved');
+      const interim = complaints.filter(c => c.interimStatus === 'Yes');
+
+      const monthCounts = {};
+      complaints.forEach(c => {
+        const ym = c.dateReceived ? c.dateReceived.substring(0, 7) : 'Unknown';
+        monthCounts[ym] = (monthCounts[ym] || 0) + 1;
+      });
+      const latestMonth = Object.keys(monthCounts).sort().reverse()[0] || "2026-12";
+      const latestMonthList = complaints.filter(c => c.dateReceived && c.dateReceived.startsWith(latestMonth));
+
+      const branchCounts = {};
+      complaints.forEach(c => {
+        branchCounts[c.branchId] = (branchCounts[c.branchId] || 0) + 1;
+      });
+      const sortedBranches = Object.entries(branchCounts).sort((a, b) => b[1] - a[1]);
+      const topBranchEntry = sortedBranches[0];
+      const topBranchObj = topBranchEntry ? getBranchById(topBranchEntry[0]) : null;
+      const topBranchPct = (topBranchEntry && total) ? Math.round((topBranchEntry[1] / total) * 100) : 0;
+
+      if (q.includes('மாத') || q.includes('month') || q.includes('මාස')) {
+        const branchBreakdown = latestMonthList.map(c => {
+          const b = getBranchById(c.branchId);
+          return `<li><strong>${c.refNo}</strong>: ${c.receivedFrom} → <em>Room ${b.room} (${b.ta})</em> [${c.status}]</li>`;
+        }).join('');
+
+        return `
+          <p class="font-bold text-indigo-950">📅 மாதாந்த முறைப்பாடுகள் பகுப்பாய்வு (${formatMonthLabel(latestMonth)}):</p>
+          <p class="mt-1">நடப்பு மாதத்தில் (<span class="font-bold text-purple-700">${latestMonth}</span>) மொத்தம் <span class="font-extrabold text-indigo-900">${latestMonthList.length} முறைப்பாடுகள்</span> பதிவாகியுள்ளன (மொத்தப் பதிவேட்டில் ${total} முறைப்பாடுகள்).</p>
+          <ul class="list-disc list-inside mt-2 space-y-1 text-[11px]">${branchBreakdown || '<li>தரவுகள் இல்லை</li>'}</ul>
+        `;
+      }
+
+      if (q.includes('பிரிவு') || q.includes('அதிக') || q.includes('branch') || q.includes('most') || q.includes('மேம்படு')) {
+        const listHtml = sortedBranches.map(([bId, cnt]) => {
+          const b = getBranchById(bId);
+          const p = Math.round((cnt / total) * 100);
+          return `<li><strong>Room ${b.room} - ${b.ta}</strong>: ${cnt} முறைப்பாடுகள் (${p}%)</li>`;
+        }).join('');
+
+        return `
+          <p class="font-bold text-indigo-950">🏢 அதிக முறைப்பாடுகள் கொண்ட பிரிவு விபரம்:</p>
+          <p class="mt-1">அதிகளவான முறைப்பாடுகள் <span class="font-extrabold text-purple-800">Room ${topBranchObj.room} - ${topBranchObj.ta} (${topBranchObj.en})</span> பிரிவுக்கே வந்துள்ளன — மொத்தம் <strong>${topBranchEntry[1]} முறைப்பாடுகள் (${topBranchPct}%)</strong>.</p>
+          <ul class="list-disc list-inside mt-1.5 space-y-0.5 text-[11px]">${listHtml}</ul>
+          <div class="mt-2 p-2 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-950">
+            <strong>💡 AI சேவை மேம்பாட்டுப் பரிந்துரை:</strong> இப்பிரிவில் ஆவணச் சரிபார்ப்புப் பட்டியலை (Checklist) முன்கூட்டியே பொதுமக்களுக்கு வழங்குவதன் மூலமும், 14 நாட்களுக்குள் இடைக்காலப் பதில் அனுப்புவதன் மூலமும் பொதுமக்கள் திருப்தியை அதிகரிக்கலாம்.
+          </div>
+        `;
+      }
+
+      if (q.includes('நிலுவை') || q.includes('pending') || q.includes('தீர்வு')) {
+        const pendHtml = pending.map(c => {
+          const b = getBranchById(c.branchId);
+          return `<li><strong>${c.refNo}</strong> (Room ${b.room} - ${b.ta}): ${c.summary.substring(0, 55)}...</li>`;
+        }).join('');
+
+        return `
+          <p class="font-bold text-amber-800">⏳ நிலுவை / நடவடிக்கையில் உள்ள முறைப்பாடுகள் (${pending.length}):</p>
+          <ul class="list-disc list-inside mt-1.5 space-y-1 text-[11px]">${pendHtml || '<li>அனைத்து முறைப்பாடுகளுக்கும் இறுதிப் பதில் வழங்கப்பட்டுள்ளது!</li>'}</ul>
+        `;
+      }
+
+      return `
+        <p class="font-bold text-indigo-950">📊 பிரதேச செயலகம் சண்டிலிப்பாய் - நேரடி AI சுருக்கம்:</p>
+        <ul class="list-disc list-inside mt-1.5 space-y-1">
+          <li><strong>மொத்த முறைப்பாடுகள் (Total):</strong> ${total}</li>
+          <li><strong>நடப்பு மாதம் (${latestMonth}):</strong> ${latestMonthList.length} முறைப்பாடுகள்</li>
+          <li><strong>இடைக்கால பதில் (Interim):</strong> ${interim.length} (${total ? Math.round((interim.length/total)*100) : 0}%)</li>
+          <li><strong>இறுதிப் பதில் (Resolved):</strong> ${resolved.length} (${total ? Math.round((resolved.length/total)*100) : 0}%)</li>
+          <li><strong>அதிக முறைப்பாடு பிரிவு:</strong> ${topBranchObj ? `Room ${topBranchObj.room} - ${topBranchObj.ta} (${topBranchPct}%)` : '-'}</li>
+        </ul>
+        <p class="mt-2 text-[11px] text-purple-700 font-semibold">மேலும் அறிய "இந்த மாத முறைப்பாடுகள்?" அல்லது "அதிக முறைப்பாடு பிரிவு?" எனக் கேளுங்கள்.</p>
+      `;
+    }
+
+    // 18. TOAST NOTIFICATION HELPER
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const bg = type === 'success' ? 'bg-indigo-950 border-emerald-400 text-white' : 'bg-purple-900 border-amber-300 text-white';
+      toast.className = `${bg} border-l-4 px-4 py-3 rounded-xl shadow-xl text-xs font-bold flex items-center gap-2 transition transform duration-300`;
+      toast.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-circle-check text-emerald-400' : 'fa-circle-info text-amber-300'}"></i><span>${msg}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+  </script>
+</body>
+</html>
